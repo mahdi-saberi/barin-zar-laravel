@@ -111,11 +111,9 @@ class Admin extends Controller
                 'name' => ['نام', 'required|string|max:140'], 'description' => ['توضیحات', 'nullable|string|max:12000', 'richtext'],
                 'category' => ['دسته', 'required|in:'.implode(',', array_keys(config('barin.categories'))), 'category'],
                 'milligrams' => ['وزن به میلی‌گرم', 'required|integer|between:1,250000', 'number'],
-                'labor' => ['اجرت (تومان)', 'required|integer|between:0,100000000000', 'number'],
-                'cost' => ['بهای تمام‌شده یک قطعه (تومان)', 'required|integer|between:0,100000000000', 'number'],
+                'labor' => ['اجرت ساخت (تومان)', 'required|integer|between:0,100000000000', 'number'],
                 'profit_bps' => ['سود (۷۰۰ معادل ۷٪)', 'required|integer|between:0,10000', 'number'],
-                'discount_bps' => ['تخفیف اجرت و سود (۷۰۰ معادل ۷٪)', 'required|integer|between:0,10000', 'number'],
-                'tax_bps' => ['مالیات تنظیم‌شده بر اجرت و سود (۷۰۰ معادل ۷٪)', 'required|integer|between:0,10000', 'number'],
+                'discount_bps' => ['تخفیف سود (۷۰۰ معادل ۷٪)', 'required|integer|between:0,10000', 'number'],
                 'stock' => ['موجودی', 'required|integer|between:0,100000', 'number'],
                 'media' => ['گالری محصول', 'sometimes|required|string|max:16000', 'gallery'],
                 'published' => ['نمایش در ویترین فروشگاه', 'sometimes|required|boolean', 'checkbox'],
@@ -132,9 +130,10 @@ class Admin extends Controller
                 'placement' => ['جایگاه', 'required|in:home,product,both', 'placement'],
                 'product' => ['شناسه محصول هدف، خالی برای همه', 'nullable|alpha_dash:ascii|max:90'],
                 'theme' => ['قالب', 'required|in:rose,black,default', 'theme'],
-                'discount_bps' => ['تخفیف اجرت و سود (۷۰۰ معادل ۷٪)', 'required|integer|between:0,10000', 'number'],
+                'discount_bps' => ['تخفیف سود (۷۰۰ معادل ۷٪)', 'required|integer|between:0,10000', 'number'],
             ],
             'settings' => [
+                'tax_bps' => ['مالیات (۱۰۰۰ معادل ۱۰٪)', 'sometimes|required|integer|between:0,10000', 'number'],
                 'rate_url' => ['آدرس API نرخ طلای ۱۸ عیار', 'nullable|url:https|max:800'], 'rate_path' => ['مسیر JSON مثل data.price', 'required_with:rate_url|nullable|string|max:160'],
                 'rate_unit' => ['واحد پاسخ', 'required|in:rial,toman', 'unit'],
                 'rate_token' => ['توکن نرخ (خالی = حفظ کلید)', 'nullable|string|max:1000', 'password'],
@@ -165,7 +164,7 @@ class Admin extends Controller
             'settings' => [
                 'kind' => 'settings',
                 'fields' => $this->fields()['settings'],
-                'record' => $this->studio->settings() + ['rate_unit' => 'toman'],
+                'record' => $this->studio->settings() + ['rate_unit' => 'toman', 'tax_bps' => 1000],
                 'formMode' => true,
                 'rate' => Entry::getData('rate', 'latest'),
                 'rateStatus' => Entry::getData('rate', 'scheduled'),
@@ -228,7 +227,7 @@ class Admin extends Controller
                 default => null,
             };
             $defaults = match ($kind) {
-                'product' => ['published' => true, 'stock' => 0, 'labor' => 0, 'cost' => 0, 'profit_bps' => 0, 'discount_bps' => 0, 'tax_bps' => 0],
+                'product' => ['published' => true, 'stock' => 0, 'labor' => 0, 'profit_bps' => 0, 'discount_bps' => 0],
                 'campaign' => ['start' => today()->toDateString(), 'end' => today()->toDateString(), 'discount_bps' => 0],
                 default => [],
             };
@@ -451,7 +450,7 @@ class Admin extends Controller
                 );
             }
             unset($validated['bracelet_style']);
-            foreach (['milligrams', 'labor', 'cost', 'profit_bps', 'discount_bps', 'tax_bps', 'stock'] as $field) {
+            foreach (['milligrams', 'labor', 'profit_bps', 'discount_bps', 'stock'] as $field) {
                 $validated[$field] = (int) $validated[$field];
             }
             $validated = array_replace($validated, Media::productFields($validated));
@@ -509,6 +508,7 @@ class Admin extends Controller
                     }
                     $validated['stock'] = $data['stock'];
                 }
+                if ($kind === 'product') { unset($data['cost'], $data['tax_bps']); }
                 $updates = ['data' => array_replace($data, $validated)];
                 if ($kind === 'product') {
                     $sameCategory = ($data['category'] ?? null) === $validated['category'];
