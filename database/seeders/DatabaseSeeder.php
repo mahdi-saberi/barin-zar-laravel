@@ -44,7 +44,8 @@ class DatabaseSeeder extends Seeder
             if ($isBangle) {
                 $name = 'النگوی گرد طرح '.$styles[$variant - 1];
             }
-            $type = $isBangle ? 'bangle' : $category;
+            if ($isBangle) { $category = 'bangle'; }
+            $type = $category;
             $measurements = $type === 'set'
                 ? ['necklace' => $dimensions['necklace'], 'earrings' => $dimensions['earrings']]
                 : [$type => $dimensions[$type]];

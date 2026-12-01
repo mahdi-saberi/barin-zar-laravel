@@ -17,16 +17,16 @@
             <h2>اقلام سفارش</h2>
             <dl class="price-details">
                 @foreach($order->lines as $line)
-                    <div><dt>{{ $line['name'] }}</dt><dd><bdi>{{ number_format($line['total']) }}</bdi> تومان</dd></div>
+                    <div><dt>{{ $line['name'] }}</dt><dd><bdi>{{ \App\Support\PersianFormat::number($line['total']) }}</bdi> تومان</dd></div>
                 @endforeach
             </dl>
             <h2>ریز مبلغ</h2>
             <dl class="price-details">
                 @foreach(['gold' => 'ارزش طلا', 'labor' => 'اجرت', 'profit' => 'سود فروش', 'discount' => 'تخفیف', 'tax' => 'مالیات'] as $key => $label)
-                    <div><dt>{{ $label }}</dt><dd><bdi>{{ number_format($parts[$key]) }}</bdi> تومان</dd></div>
+                    <div><dt>{{ $label }}</dt><dd><bdi>{{ \App\Support\PersianFormat::number($parts[$key]) }}</bdi> تومان</dd></div>
                 @endforeach
             </dl>
-            <p class="cart-total"><span>مبلغ سفارش</span><strong><bdi>{{ number_format($order->total) }}</bdi> تومان</strong></p>
+            <p class="cart-total"><span>مبلغ سفارش</span><strong><bdi>{{ \App\Support\PersianFormat::number($order->total) }}</bdi> تومان</strong></p>
         </div>
         <aside class="checkout-form order-receipt">
             <h2>پرداخت و تحویل</h2>

@@ -29,13 +29,13 @@
     <div class="admin-card-heading admin-list-summary">
         <p class="admin-muted">
             @if($items->count())
-                نمایش {{ number_format($items->firstItem()) }} تا {{ number_format($items->lastItem()) }} از {{ number_format($items->total()) }}
+                نمایش {{ \App\Support\PersianFormat::number($items->firstItem()) }} تا {{ \App\Support\PersianFormat::number($items->lastItem()) }} از {{ \App\Support\PersianFormat::number($items->total()) }}
             @else
-                {{ number_format($items->total()) }} مورد
+                {{ \App\Support\PersianFormat::number($items->total()) }} مورد
             @endif
         </p>
         @if($kind === 'product' && !empty($rate['value']))
-            <small>نرخ مبنا <bdi>{{ number_format($rate['value']) }}</bdi> تومان / گرم @if(($rate['source'] ?? '') === 'sample') · نمونه @endif</small>
+            <small>نرخ مبنا <bdi>{{ \App\Support\PersianFormat::number($rate['value']) }}</bdi> تومان / گرم @if(($rate['source'] ?? '') === 'sample') · نمونه @endif</small>
         @endif
     </div>
     @if($kind === 'product')

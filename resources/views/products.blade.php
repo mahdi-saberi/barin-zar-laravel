@@ -21,8 +21,8 @@
                     @else
                         <h3>{{ $piece['name'] }}</h3>
                     @endif
-                    <p class="product-spec"><bdi>{{ number_format($piece['milligrams'] / 1000, 3) }}</bdi> گرم <span aria-hidden="true">·</span> طلای ۱۸ عیار</p>
-                    <p class="product-price" data-quote-price @if(empty($rate['value'])) hidden @endif><strong><bdi data-quote-field="total">{{ number_format($quotes[$item->slug]['total']) }}</bdi></strong> تومان</p>
+                    <p class="product-spec"><bdi>{{ \App\Support\PersianFormat::decimal($piece['milligrams'] / 1000) }}</bdi> گرم <span aria-hidden="true">·</span> طلای ۱۸ عیار</p>
+                    <p class="product-price" data-quote-price @if(empty($rate['value'])) hidden @endif><strong><bdi data-quote-field="total">{{ \App\Support\PersianFormat::number($quotes[$item->slug]['total']) }}</bdi></strong> تومان</p>
                     <p class="product-spec" data-quote-missing @if(!empty($rate['value'])) hidden @endif>در انتظار نرخ طلا</p>
                     @if(empty($preview))
                         <span class="product-card-action">

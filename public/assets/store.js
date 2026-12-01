@@ -194,7 +194,7 @@ if (rateBar) {
     const slugs = new Set(panels.map(panel => panel.dataset.quoteSlug));
     const endpoint = new URL(rateBar.dataset.rateUrl, window.location.href);
     for (const slug of slugs) endpoint.searchParams.append('products[]', slug);
-    const numberFormat = new Intl.NumberFormat('en-US');
+    const numberFormat = new Intl.NumberFormat('fa-IR');
     const persianPrice = new Intl.NumberFormat('fa-IR');
     const persianPercent = new Intl.NumberFormat('fa-IR', { style: 'percent', maximumFractionDigits: 1 });
     const clearPrice = document.querySelector('[data-clear-price]');
@@ -505,4 +505,12 @@ if (themeToggle) {
         try { localStorage.setItem('store-theme', root.dataset.storeTheme); } catch {}
         sync();
     });
+}
+
+for (const preview of document.querySelectorAll('[data-number-readable]')) {
+    const input = preview.parentElement.querySelector('input[type=number]');
+    if (!input) continue;
+    const update = () => { preview.textContent = input.value !== '' && Number.isFinite(input.valueAsNumber) ? new Intl.NumberFormat('fa-IR', {maximumFractionDigits: 3}).format(input.valueAsNumber) : ''; };
+    input.addEventListener('input', update);
+    update();
 }
