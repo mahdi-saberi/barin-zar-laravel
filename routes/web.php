@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [Store::class, 'show'])->name('home');
 Route::get('/shop', [Store::class, 'catalog'])->name('shop.index');
 Route::get('/shop/category/{category}', [Store::class, 'catalog'])->name('shop.category');
+Route::post('/analytics/event', \App\Http\Controllers\AnalyticsEvent::class)->middleware('throttle:30,1')->name('analytics.event');
 Route::get('/gold-rate', [Store::class, 'goldRate'])->name('shop.gold-rate');
 Route::get('/cart', fn (Request $request, Store $store) => $store->show($request, 'cart'))->name('cart.show');
 Route::get('/product/{slug}', fn (Request $request, Store $store, string $slug) => $store->show($request, 'product', $slug))->name('product.show');
