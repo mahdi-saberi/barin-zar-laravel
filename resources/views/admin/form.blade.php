@@ -70,19 +70,55 @@
                     </label>
                 @endif
                 @if($kind === 'product' && in_array('labor', $names) && \App\Support\StaffAccess::allows(auth()->user(), 'settings'))
-                    @php($currentRate = \App\Models\Entry::getData('rate', 'latest')['value'] ?? 0)
-                    <label>🔒 بهای تمام‌شده محاسباتی (تومان)
-                        <input readonly data-cost-preview data-cost-rate="{{ $currentRate }}" value="{{ $currentRate ? number_format(round($currentRate * ($record['milligrams'] ?? 0) / 1000) + ($record['labor'] ?? 0)) : 'نرخ ناموجود' }}">
-                    </label>
+                    @php
+                        $currentRate = \App\Models\Entry::getData('rate', 'latest')['value'] ?? 0;
+                        $pricing = app(\App\Services\Pricing::class);
+                        $taxBps = $pricing->taxBps();
+                        $promoBps = $pricing->activeCampaigns()->filter(fn ($campaign) => empty($campaign->data['product']) || ($entry && $campaign->data['product'] === $entry->slug))->max(fn ($campaign) => $campaign->data['discount_bps']) ?? 0;
+                    @endphp
+                    <section class="admin-field-wide admin-card" data-live-price data-rate="{{ $currentRate }}" data-tax="{{ $taxBps }}" data-promo="{{ $promoBps }}">
+                        <h3>پیش‌نمایش زنده قیمت (تومان)</h3>
+                        <p>نرخ هر گرم: <bdi>{{ \App\Support\PersianFormat::number((int) $currentRate) }}</bdi> · مالیات: {{ \App\Support\PersianFormat::measurement($taxBps / 100) }}٪</p>
+                        <dl>
+                            @foreach(['gold' => 'ارزش طلای خام', 'labor' => 'اجرت ساخت', 'cost' => '🔒 بهای تمام‌شده', 'profit' => 'سود فروشنده', 'discount' => 'تخفیف از سود', 'tax' => 'مالیات', 'total' => 'قیمت نهایی فروش'] as $key => $label)
+                                <div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0">
+                                    <dt>{{ $label }}</dt><dd style="margin:0"><bdi data-live-part="{{ $key }}">—</bdi></dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                        <small>تخفیف فقط از سود کسر می‌شود؛ مالیات بر اجرت ساخت و سود پس از تخفیف محاسبه می‌شود. مبلغ پیش‌نمایش ذخیره نمی‌شود.</small>
+                    </section>
                     <script>
                     document.addEventListener('DOMContentLoaded', () => {
-                        const output = document.querySelector('[data-cost-preview]');
-                        const form = output.closest('form');
+                        const panel = document.querySelector('[data-live-price]');
+                        if (!panel) return;
+                        const form = panel.closest('form');
+                        const format = new Intl.NumberFormat('fa-IR');
+                        const read = name => {
+                            const field = form.elements.namedItem(name);
+                            const value = Number(field?.value);
+                            return Number.isSafeInteger(value) && value >= 0 ? value : null;
+                        };
                         const update = () => {
-                            const rate = Number(output.dataset.costRate);
-                            output.value = rate ? new Intl.NumberFormat('fa-IR').format(Math.round(rate * Number(form.elements.milligrams.value) / 1000) + Number(form.elements.labor.value)) : 'نرخ ناموجود';
+                            const rate = Number(panel.dataset.rate);
+                            const weight = read('milligrams'), labor = read('labor');
+                            const profitBps = read('profit_bps'), discountBps = read('discount_bps');
+                            const outputs = panel.querySelectorAll('[data-live-part]');
+                            if (!rate || [weight, labor, profitBps, discountBps].includes(null) || profitBps > 10000 || discountBps > 10000) {
+                                outputs.forEach(el => el.textContent = '—');
+                                return;
+                            }
+                            const gold = Math.floor((rate * weight + 500) / 1000);
+                            const cost = gold + labor;
+                            const profit = Math.floor((cost * profitBps + 5000) / 10000);
+                            const discount = Math.floor(profit * Math.max(discountBps, Number(panel.dataset.promo)) / 10000);
+                            const tax = Math.floor(((labor + profit - discount) * Number(panel.dataset.tax) + 5000) / 10000);
+                            const total = cost + profit - discount + tax;
+                            const parts = {gold, labor, cost, profit, discount: -discount, tax, total};
+                            outputs.forEach(el => el.textContent = format.format(parts[el.dataset.livePart]));
                         };
                         form.addEventListener('input', update);
+                        form.addEventListener('change', update);
                         update();
                     });
                     </script>
