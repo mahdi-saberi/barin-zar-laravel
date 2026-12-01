@@ -12,6 +12,23 @@ class GoldRateTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_transparent_quote_includes_discount_and_tax(): void
+    {
+        Entry::putData('rate', 'latest', ['value' => 10000000, 'source' => 'sample']);
+        Entry::putData('product', 'clear-piece', [
+            'name' => 'دمو', 'milligrams' => 1200, 'labor' => 1000000,
+            'profit_bps' => 700, 'tax_bps' => 1000, 'discount_bps' => 1000,
+        ]);
+        $this->getJson('/gold-rate?products[]=clear-piece')->assertOk()
+            ->assertJsonPath('quotes.clear-piece.rate', 10000000)
+            ->assertJsonPath('quotes.clear-piece.gold', 12000000)
+            ->assertJsonPath('quotes.clear-piece.labor', 1000000)
+            ->assertJsonPath('quotes.clear-piece.profit', 910000)
+            ->assertJsonPath('quotes.clear-piece.discount', 191000)
+            ->assertJsonPath('quotes.clear-piece.tax', 171900)
+            ->assertJsonPath('quotes.clear-piece.total', 13890900);
+    }
+
     public function test_scheduler_persists_a_rate_in_consecutive_minutes(): void
     {
         $url = 'https://rates.example.test/gold';

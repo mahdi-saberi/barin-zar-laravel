@@ -193,6 +193,9 @@ if (rateBar) {
                 for (const field of panel.querySelectorAll('[data-quote-field]')) {
                     field.textContent = numberFormat.format(quote[field.dataset.quoteField]);
                 }
+                for (const segment of panel.querySelectorAll('[data-clear-segment]')) {
+                    segment.style.flexGrow = String(Math.max(0, quote[segment.dataset.clearSegment] || 0));
+                }
                 for (const element of panel.querySelectorAll('[data-quote-price]')) element.hidden = false;
                 for (const element of panel.querySelectorAll('[data-quote-missing]')) element.hidden = true;
             }
