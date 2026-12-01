@@ -68,14 +68,26 @@
                     </div>
                 @endif
             </div>
-            <details class="price-details" data-quote-price @if(!$hasRate) hidden @endif>
-                <summary>ریز قیمت و اجرت</summary>
-                <dl>
-                    @foreach(['gold' => 'ارزش طلا', 'labor' => 'اجرت', 'profit' => 'سود فروش', 'discount' => 'تخفیف', 'tax' => 'مالیات'] as $key => $label)
-                        <div><dt>{{ $label }}</dt><dd><bdi data-quote-field="{{ $key }}">{{ number_format($quote[$key]) }}</bdi> تومان</dd></div>
+            <section class="price-details barin-clear" aria-labelledby="barin-clear-title" data-quote-price @if(!$hasRate) hidden @endif>
+                <h2 id="barin-clear-title">قیمت شفاف برین زر</h2>
+                <p>دقیقاً بدانید بابت چه چیزی پرداخت می‌کنید.</p>
+                <p>نرخ هر گرم طلای ۱۸ عیار: <bdi data-quote-field="rate">{{ number_format($quote['rate']) }}</bdi> تومان</p>
+                <div class="clear-price-bar" aria-hidden="true">
+                    @foreach(['gold', 'labor', 'profit', 'tax'] as $key)
+                        <span class="clear-segment clear-{{ $key }}" data-clear-segment="{{ $key }}" style="flex-grow: {{ max(0, $quote[$key]) }}"></span>
                     @endforeach
+                </div>
+                <dl>
+                    @foreach(['gold' => 'ارزش طلای خام', 'labor' => 'اجرت ساخت', 'profit' => 'سود فروشنده', 'tax' => 'مالیات', 'discount' => 'تخفیف'] as $key => $label)
+                        <div class="clear-row clear-row-{{ $key }}">
+                            <dt>{{ $label }}</dt>
+                            <dd>@if($key === 'discount')− @endif<bdi data-quote-field="{{ $key }}">{{ number_format($quote[$key]) }}</bdi> تومان</dd>
+                        </div>
+                    @endforeach
+                    <div class="clear-total"><dt>قیمت نهایی محصول</dt><dd><bdi data-quote-field="total">{{ number_format($quote['total']) }}</bdi> تومان</dd></div>
                 </dl>
-            </details>
+                <small>نمودار سهم اجزای قیمت پیش از کسر تخفیف را نشان می‌دهد. مالیات طبق تنظیمات محصول بر اجرت و سود پس از تخفیف محاسبه می‌شود، نه اصل طلا. مبلغ با نرخ ثبت‌شده به‌روز می‌شود؛ قیمت هنگام ثبت سفارش دوباره بررسی خواهد شد.</small>
+            </section>
             @if(!empty($data['description']))
                 <div class="product-about">
                     <h2>دربارهٔ این قطعه</h2>
