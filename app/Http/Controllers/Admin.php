@@ -34,6 +34,7 @@ class Admin extends Controller
 {
     private const TABS = [
         'dashboard' => 'داشبورد',
+        'analytics' => 'آمار و هوشمندی کسب‌وکار',
         'product' => 'محصولات و موجودی',
         'finance' => 'سفارش‌ها و مالی',
         'customers' => 'مشتریان',
@@ -47,7 +48,7 @@ class Admin extends Controller
     ];
 
     private const ACCESS = [
-        'dashboard' => 'dashboard', 'product' => 'content', 'page' => 'content', 'campaign' => 'content',
+        'dashboard' => 'dashboard', 'analytics' => 'analytics', 'product' => 'content', 'page' => 'content', 'campaign' => 'content',
         'seo' => 'content', 'studio' => 'content', 'finance' => 'orders', 'settings' => 'settings',
         'customers' => 'customers', 'users' => 'users', 'gateways' => 'gateways',
     ];
@@ -154,6 +155,7 @@ class Admin extends Controller
 
         $data = match ($tab) {
             'dashboard' => $this->dashboard(),
+            'analytics' => app(\App\Services\AnalyticsReport::class)->build($request),
             'finance' => $this->finance($request),
             'customers', 'users' => $this->directory($request, $tab === 'customers'),
             'gateways' => ['gatewayDefinitions' => Gateways::DEFINITIONS, 'gatewayRecords' => PaymentGateway::all()->keyBy('provider')],
