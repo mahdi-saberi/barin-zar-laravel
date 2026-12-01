@@ -50,6 +50,9 @@
                 @if($type === 'password') autocomplete="new-password" @endif
                 @if(in_array($name, ['link', 'canonical', 'rate_url', 'rate_path', 'rate_token', 'ai_url', 'ai_model', 'ai_token', 'sections', 'product'], true)) dir="ltr" @endif
                 @if($errors->has($name)) aria-invalid="true" @endif>
+            @if($type === 'number')
+                <small data-number-readable aria-live="polite">{{ is_numeric($value) ? \App\Support\PersianFormat::number((int) $value) : '' }}</small>
+            @endif
             @if($type === 'password' && !empty($record[$name]))<small>توکن ذخیره شده است.</small>@endif
         @endif
     </label>
