@@ -323,28 +323,123 @@ if (checkoutForm) {
 }
 
 // Measurements stay in the current page and are never submitted.
+const formatFit = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 });
+function readFitMeasurement(value) {
+    const raw = value.trim()
+        .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 1776))
+        .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 1632))
+        .replace(/[٫,]/g, '.');
+    return /^\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : NaN;
+}
+
+function compareFit(productSize, target, unit, extension = 0) {
+    if (!productSize) return '';
+    const shown = formatFit.format(productSize);
+    const difference = Math.round((productSize - target) * 10) / 10;
+    if (extension && target >= productSize && target <= productSize + extension) {
+        return `اندازهٔ انتخابی در بازهٔ تنظیم این محصول است (${shown} تا ${formatFit.format(productSize + extension)} ${unit}).`;
+    }
+    if (!difference) return `اندازهٔ ثبت‌شدهٔ محصول هم ${shown} ${unit} است.`;
+    const direction = difference > 0 ? 'بیشتر' : 'کمتر';
+    return `اندازهٔ محصول ${shown} ${unit} است، حدود ${formatFit.format(Math.abs(difference))} ${unit} ${direction} از اندازهٔ انتخابی.`;
+}
+
+for (const card of document.querySelectorAll('[data-visual-fit]')) {
+    const controls = card.querySelector('[data-visual-controls]');
+    const method = card.querySelector('[data-visual-method]');
+    const range = card.querySelector('[data-visual-range]');
+    const input = card.querySelector('[data-visual-precise]');
+    const diagramValue = card.querySelector('[data-visual-diameter]');
+    const results = card.querySelector('[data-visual-results]');
+    const primary = card.querySelector('[data-visual-primary]');
+    const secondary = card.querySelector('[data-visual-secondary]');
+    const error = card.querySelector('[data-visual-error]');
+    const sample = card.querySelector('[data-visual-sample]');
+    const comparison = card.querySelector('[data-visual-compare]');
+    const isRing = card.dataset.visualFit === 'ring';
+    const productSize = Number(card.dataset.visualProductSize);
+    let activeMethod = method.value;
+    let isSample = true;
+
+    function update(value) {
+        const min = Number(range.min);
+        const max = Number(range.max);
+        const valid = value >= min && value <= max;
+        results.hidden = !valid;
+        diagramValue.hidden = !valid;
+        error.hidden = valid;
+        sample.hidden = !isSample;
+        comparison.hidden = true;
+
+        if (!valid) {
+            input.setAttribute('aria-invalid', 'true');
+            error.textContent = `اندازه‌ای بین ${formatFit.format(min)} تا ${formatFit.format(max)} میلی‌متر وارد کنید.`;
+            return;
+        }
+
+        input.removeAttribute('aria-invalid');
+        const diameter = activeMethod === 'circumference' ? value / Math.PI : value;
+        const diameterLabel = `${formatFit.format(diameter)} میلی‌متر`;
+        const circumference = diameter * Math.PI;
+        diagramValue.textContent = diameterLabel;
+        primary.textContent = isRing ? formatFit.format(Math.round(circumference)) : diameterLabel;
+        secondary.textContent = isRing ? diameterLabel : `${formatFit.format(circumference / 10)} سانتی‌متر`;
+        comparison.textContent = isSample ? '' : compareFit(productSize, diameter, 'میلی‌متر');
+        comparison.hidden = !comparison.textContent;
+    }
+
+    function syncRange() {
+        const position = (range.valueAsNumber - Number(range.min)) / (Number(range.max) - Number(range.min)) * 100;
+        range.style.setProperty('--fit-position', `${position}%`);
+        range.setAttribute('aria-valuetext', `${formatFit.format(range.valueAsNumber)} میلی‌متر`);
+    }
+
+    function syncFromRange() {
+        input.value = formatFit.format(range.valueAsNumber);
+        syncRange();
+        update(range.valueAsNumber);
+    }
+
+    range.addEventListener('input', () => {
+        isSample = false;
+        syncFromRange();
+    });
+    input.addEventListener('input', () => {
+        isSample = false;
+        const value = readFitMeasurement(input.value);
+        if (value >= Number(range.min) && value <= Number(range.max)) {
+            range.value = value;
+            syncRange();
+        }
+        update(value);
+    });
+    method.addEventListener('change', () => {
+        const previous = readFitMeasurement(input.value);
+        const value = previous >= Number(range.min) && previous <= Number(range.max) ? previous : range.valueAsNumber;
+        const converted = activeMethod === 'circumference' ? value / Math.PI : value * Math.PI;
+        const option = method.selectedOptions[0];
+        activeMethod = method.value;
+        range.min = option.dataset.min;
+        range.max = option.dataset.max;
+        range.value = converted.toFixed(1);
+        card.querySelector('[data-visual-range-label]').textContent = option.textContent;
+        card.querySelector('[data-visual-input-label]').textContent = `${option.textContent} (میلی‌متر)`;
+        syncFromRange();
+    });
+
+    controls.hidden = false;
+    syncFromRange();
+}
+
 for (const piece of document.querySelectorAll('[data-fit-piece]')) {
     const result = piece.querySelector('[data-fit-result]');
     const label = result.querySelector('[data-fit-result-label]');
     const value = result.querySelector('[data-fit-result-value]');
     const detail = result.querySelector('[data-fit-result-detail]');
-    const format = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 });
-    const methods = Array.from(piece.querySelectorAll('[data-fit-method]'));
+    const methods = piece.querySelectorAll('[data-fit-method]');
     const neckPreview = piece.querySelector('[data-fit-neck-preview]');
     const productSize = Number(piece.dataset.fitProductSize);
     const extension = Number(piece.dataset.fitExtension);
-
-    function compare(target, unit) {
-        if (!productSize) return '';
-        const shown = format.format(productSize);
-        const difference = Math.round((productSize - target) * 10) / 10;
-        if (extension && target >= productSize && target <= productSize + extension) {
-            return `اندازهٔ انتخابی در بازهٔ تنظیم این محصول است (${shown} تا ${format.format(productSize + extension)} ${unit}).`;
-        }
-        if (!difference) return `اندازهٔ ثبت‌شدهٔ محصول هم ${shown} ${unit} است.`;
-        const direction = difference > 0 ? 'بیشتر' : 'کمتر';
-        return `اندازهٔ محصول ${shown} ${unit} است، حدود ${format.format(Math.abs(difference))} ${unit} ${direction} از اندازهٔ انتخابی.`;
-    }
 
     function showResult(title, measurement = '', note = '') {
         label.textContent = title;
@@ -366,38 +461,27 @@ for (const piece of document.querySelectorAll('[data-fit-piece]')) {
                 }
                 neckPreview.querySelector('[data-fit-neck-caption]').textContent = ` · ${style.selectedOptions[0].textContent}`;
             }
-            const raw = input.value.trim()
-                .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 1776))
-                .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 1632))
-                .replace(/[٫,]/g, '.');
-            if (!raw) {
+            if (!input.value.trim()) {
                 input.removeAttribute('aria-invalid');
                 showResult(piece.dataset.fitPiece === 'earrings' ? 'طول دلخواه را وارد کنید.' : 'اندازهٔ خود را وارد کنید.');
                 return;
             }
 
-            const length = Number(raw);
-            const valid = /^\d+(?:\.\d+)?$/.test(raw) && length >= min && length <= max;
+            const length = readFitMeasurement(input.value);
+            const valid = length >= min && length <= max;
             if (!valid) {
                 input.setAttribute('aria-invalid', 'true');
-                showResult(`عددی بین ${format.format(min)} و ${format.format(max)} وارد کنید.`);
+                showResult(`عددی بین ${formatFit.format(min)} و ${formatFit.format(max)} وارد کنید.`);
                 return;
             }
 
             input.removeAttribute('aria-invalid');
-            if (piece.dataset.fitPiece === 'ring') {
-                const diameter = method.dataset.fitMethod === 'diameter' ? length : length / Math.PI;
-                const circumference = Math.round(diameter * Math.PI);
-                const size = `سایز اروپایی تقریبی ${format.format(circumference)}`;
-                showResult('قطر داخلی تقریبی حلقه', `${format.format(diameter)} میلی‌متر`, [size, compare(diameter, 'میلی‌متر')].filter(Boolean).join(' · '));
-            } else if (piece.dataset.fitPiece === 'bangle') {
-                showResult('قطر داخلی النگوی مرجع', `${format.format(length)} میلی‌متر`, compare(length, 'میلی‌متر'));
-            } else if (piece.dataset.fitPiece === 'earrings') {
+            if (piece.dataset.fitPiece === 'earrings') {
                 const drop = length <= 15 ? 'آویز کوتاه' : length <= 35 ? 'آویز متوسط' : 'آویز بلند';
-                showResult('طول آویز دلخواه شما', `${format.format(length)} میلی‌متر`, [drop, compare(length, 'میلی‌متر')].filter(Boolean).join(' · '));
+                showResult('طول آویز دلخواه شما', `${formatFit.format(length)} میلی‌متر`, [drop, compareFit(productSize, length, 'میلی‌متر')].filter(Boolean).join(' · '));
             } else {
                 const suggested = length + Number(style.value);
-                showResult('طول پیشنهادی تقریبی با قفل', `${format.format(suggested)} سانتی‌متر`, compare(suggested, 'سانتی‌متر') || style.selectedOptions[0].textContent);
+                showResult('طول پیشنهادی تقریبی با قفل', `${formatFit.format(suggested)} سانتی‌متر`, compareFit(productSize, suggested, 'سانتی‌متر', extension) || style.selectedOptions[0].textContent);
             }
         }
 
@@ -405,19 +489,8 @@ for (const piece of document.querySelectorAll('[data-fit-piece]')) {
         style?.addEventListener('change', update);
         method.querySelector('[data-fit-controls]').hidden = false;
 
-        const choice = piece.querySelector(`[data-fit-choice="${method.dataset.fitMethod}"]`);
-        choice?.addEventListener('click', () => {
-            for (const other of methods) other.hidden = other !== method;
-            for (const button of piece.querySelectorAll('[data-fit-choice]')) {
-                button.setAttribute('aria-pressed', String(button === choice));
-            }
-            update();
-        });
-        if (method === methods[0]) update();
-        else method.hidden = true;
+        update();
     }
 
-    const choices = piece.querySelector('[data-fit-choices]');
-    if (choices) choices.hidden = false;
     result.hidden = false;
 }

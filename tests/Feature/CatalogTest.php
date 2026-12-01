@@ -29,9 +29,19 @@ class CatalogTest extends TestCase
             ->assertSee('data-dimension-diagram="earrings"', false)
             ->assertDontSee('data-dimension-diagram="ring"', false);
 
+        $this->get('/product/demo-bracelet-02')->assertOk()
+            ->assertSee('data-visual-fit="bangle"', false)
+            ->assertSee('data-visual-product-size="61.5"', false)
+            ->assertSee('data-visual-range', false)
+            ->assertSee('محیط داخلی تقریبی');
+        $this->get('/product/wave')->assertOk()->assertDontSee('data-visual-fit=', false);
+
         $ring = Entry::products()->where('slug', 'ring')->firstOrFail();
         $ring->update(['product_dimensions' => null]);
         $this->get('/product/ring')->assertOk()->assertSee('ابعاد دقیق این محصول هنوز ثبت نشده است')
+            ->assertSee('data-visual-fit="ring"', false)
+            ->assertSee('data-visual-range', false)
+            ->assertSee('سایز اروپایی پیشنهادی')
             ->assertDontSee('data-dimension-diagram="ring"', false);
         $ring->update(['data' => ['dimensions' => 'اندازه آزمایشی ۱۷ میلی‌متر'] + $ring->data]);
         $this->get('/product/ring')->assertOk()->assertSee('اندازه آزمایشی ۱۷ میلی‌متر');
