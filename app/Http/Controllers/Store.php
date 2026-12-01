@@ -267,7 +267,7 @@ class Store extends Controller
                 if ($piece['stock'] < 1) {
                     throw ValidationException::withMessages(['cart' => $piece['name'].' موجود نیست.']);
                 }
-                $lines[] = $quotes[$p->slug] + ['slug' => $p->slug, 'name' => $piece['name'], 'cost' => $piece['cost'] ?? 0, 'milligrams' => $piece['milligrams']];
+                $lines[] = $quotes[$p->slug] + ['slug' => $p->slug, 'name' => $piece['name'], 'cost' => $quotes[$p->slug]['gold'] + $quotes[$p->slug]['labor'], 'milligrams' => $piece['milligrams']];
                 $piece['stock']--;
                 $p->update(['data' => $piece]);
             }
