@@ -35,7 +35,7 @@
     </section>
 @endif
 
-<form class="admin-edit-form" method="post" action="{{ route('admin.save', $kind, false) }}" @if($kind === 'seo') data-seo-form @endif>
+<form class="admin-edit-form" method="post" action="{{ route('admin.save', $kind, false) }}" @if($kind === 'seo') data-seo-form @endif @if($kind === 'product' && !$entry) data-new-product @endif>
     @csrf
     @if($kind === 'settings')
         <input type="hidden" name="slug" value="store">
@@ -71,6 +71,9 @@
                 @endif
                 @foreach($names as $name)
                     @include('admin.field', ['field' => $fields[$name]])
+                    @if($kind === 'product' && $name === 'category')
+                        @include('admin.product-dimensions')
+                    @endif
                 @endforeach
             </div>
         </fieldset>

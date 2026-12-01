@@ -226,3 +226,16 @@ ul.admin-message { padding-inline-start: 32px; }
     .admin-content-filters { grid-template-columns: minmax(0, 1fr); }
     .admin-page-heading { align-items: start; }
 }
+
+.admin-dimensions {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+}
+.admin-dimensions [hidden] { display: none; }
+.admin-dimensions h3 { margin: 0; font-size: 16px; }
+.admin-dimensions p { margin: 0; font-size: 14px; }
+.admin-dimension-piece { min-width: 0; padding: 8px 10px 12px; border: 1px solid var(--admin-border); border-radius: 6px; }
+.admin-dimension-piece legend { padding-inline: 5px; font-size: 14px; font-weight: 680; }

@@ -17,6 +17,14 @@ class DatabaseSeeder extends Seeder
             ['petal-set', 'نیم‌ست گلبرگ', 'set', 7000, null],
             ['anklet', 'پابند سه‌آویز', 'anklet', 2000, null],
         ];
+        $dimensions = [
+            'necklace' => ['length' => 45, 'height' => 18],
+            'bracelet' => ['length' => 18, 'width' => 8],
+            'bangle' => ['diameter' => 61.5, 'width' => 11],
+            'earrings' => ['height' => 24, 'width' => 12],
+            'ring' => ['diameter' => 17.2, 'width' => 4],
+            'anklet' => ['length' => 24, 'extension' => 3],
+        ];
         // Keep the original six products and reuse their bundled photos for demo variants.
         $styles = [
             'مهتاب', 'باران', 'آفتاب', 'رویا', 'ترمه', 'نسیم', 'آوا', 'یلدا',
@@ -32,12 +40,27 @@ class DatabaseSeeder extends Seeder
                 $name .= ' طرح '.$styles[$variant - 1];
                 $milligrams += $variant * 125;
             }
-            Entry::firstOrCreate(['kind' => 'product', 'slug' => $slug], ['data' => compact('name', 'category', 'milligrams') + [
-                'labor' => $isVariant ? 800000 + ($index % 12) * 150000 : 1600000,
-                'profit_bps' => 500, 'tax_bps' => 0, 'discount_bps' => $isVariant && $index % 5 === 0 ? 500 : 0,
-                'stock' => $isVariant ? 1 + ($index % 8) : 3, 'cost' => 0, 'description' => 'طلای زرد ۱۸ عیار. نمونه نمایشی گالری برین‌زر.',
-                'images' => $id ? ["/assets/p{$id}.webp", "/assets/m{$id}.webp"] : ["/assets/{$imageSlug}.webp", "/assets/{$imageSlug}-detail.webp"], 'image_alts' => $id ? ['نمای محصول', 'روی مدل'] : ['نمای کامل', 'برش جزئیات'],
-            ]]);
+            $isBangle = $category === 'bracelet' && $variant === 2;
+            if ($isBangle) {
+                $name = 'النگوی گرد طرح '.$styles[$variant - 1];
+            }
+            $type = $isBangle ? 'bangle' : $category;
+            $measurements = $type === 'set'
+                ? ['necklace' => $dimensions['necklace'], 'earrings' => $dimensions['earrings']]
+                : [$type => $dimensions[$type]];
+            $alts = $id ? ['نمای محصول', 'روی مدل'] : ['نمای کامل', 'برش جزئیات'];
+            $images = $id ? ["/assets/p{$id}.webp", "/assets/m{$id}.webp"] : ["/assets/{$imageSlug}.webp", "/assets/{$imageSlug}-detail.webp"];
+
+            Entry::firstOrCreate(['kind' => 'product', 'slug' => $slug], [
+                'product_dimensions' => $measurements,
+                'data' => compact('name', 'category', 'milligrams') + [
+                    'labor' => $isVariant ? 800000 + ($index % 12) * 150000 : 1600000,
+                    'profit_bps' => 500, 'tax_bps' => 0, 'discount_bps' => $isVariant && $index % 5 === 0 ? 500 : 0,
+                    'stock' => $isVariant ? 1 + ($index % 8) : 3, 'cost' => 0, 'description' => 'طلای زرد ۱۸ عیار. نمونه نمایشی گالری برین‌زر.',
+                    'images' => $isBangle ? ['/assets/bangle-demo.webp'] : $images,
+                    'image_alts' => $isBangle ? ['تصویر نمونهٔ النگوی گرد'] : $alts,
+                ],
+            ]);
         }
         Entry::firstOrCreate(['kind' => 'page', 'slug' => 'home'], ['data' => [
             'name' => 'طلایی که با شما می‌ماند', 'description' => 'قطعه‌ی دلخواهتان را با دیدن جزئیات، عکس روی مدل و ریز قیمت انتخاب کنید.',

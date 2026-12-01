@@ -15,26 +15,26 @@ class CatalogTest extends TestCase
 
     public function test_fit_guide_is_category_specific_and_shows_only_registered_dimensions(): void
     {
-        $methods = [
-            'ring' => ['circumference', 'diameter'],
-            'necklace' => ['neck'],
-            'bracelet' => ['wrist'],
-            'earrings' => ['drop'],
-            'anklet' => ['ankle'],
-            'set' => ['neck', 'wrist', 'drop', 'circumference', 'diameter', 'ankle'],
-        ];
-        foreach ($methods as $category => $expected) {
-            $product = Entry::products()->published()->where('data->category', $category)->firstOrFail();
-            $response = $this->get(route('product.show', $product->slug))->assertOk()
+        $demo = ['necklace' => 'leaf', 'bracelet' => 'wave', 'earrings' => 'hoop', 'ring' => 'ring', 'anklet' => 'anklet'];
+        foreach ($demo as $category => $slug) {
+            $this->get('/product/'.$slug)->assertOk()
                 ->assertSee('data-fit-category="'.$category.'"', false)
+                ->assertSee('data-dimension-diagram="'.$category.'"', false)
                 ->assertSee('راهنمای هوشمند اندازه و تناسب')
-                ->assertSee('ابعاد دقیق این محصول هنوز ثبت نشده است');
-            preg_match_all('/data-fit-method="([^"]+)"/', $response->getContent(), $rendered);
-            $this->assertEqualsCanonicalizing($expected, $rendered[1]);
-            $product->update(['data' => ['dimensions' => 'اندازه آزمایشی ۱۷ میلی‌متر'] + $product->data]);
-            $this->get(route('product.show', $product->slug))->assertOk()
-                ->assertSee('اندازه آزمایشی ۱۷ میلی‌متر');
+                ->assertDontSee('ابعاد دقیق این محصول هنوز ثبت نشده است');
         }
+
+        $this->get('/product/petal-set')->assertOk()
+            ->assertSee('data-dimension-diagram="necklace"', false)
+            ->assertSee('data-dimension-diagram="earrings"', false)
+            ->assertDontSee('data-dimension-diagram="ring"', false);
+
+        $ring = Entry::products()->where('slug', 'ring')->firstOrFail();
+        $ring->update(['product_dimensions' => null]);
+        $this->get('/product/ring')->assertOk()->assertSee('ابعاد دقیق این محصول هنوز ثبت نشده است')
+            ->assertDontSee('data-dimension-diagram="ring"', false);
+        $ring->update(['data' => ['dimensions' => 'اندازه آزمایشی ۱۷ میلی‌متر'] + $ring->data]);
+        $this->get('/product/ring')->assertOk()->assertSee('اندازه آزمایشی ۱۷ میلی‌متر');
     }
 
     public function test_clear_price_displays_the_saved_quote_and_handles_a_missing_rate(): void

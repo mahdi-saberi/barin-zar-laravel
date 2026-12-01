@@ -62,6 +62,36 @@ if (seo) {
     update();
 }
 
+const dimensionForm = document.querySelector('[data-product-dimensions]');
+if (dimensionForm) {
+    const form = dimensionForm.closest('form');
+    const category = form.elements.category;
+    const style = form.elements.bracelet_style;
+    const styleField = dimensionForm.querySelector('[data-bracelet-style-field]');
+    const setHint = dimensionForm.querySelector('[data-set-dimension-hint]');
+    const fields = dimensionForm.querySelectorAll('[data-dimension-type]');
+    const sync = () => {
+        const isSet = category.value === 'set';
+        const isBracelet = category.value === 'bracelet';
+        styleField.hidden = !isBracelet;
+        style.disabled = !isBracelet;
+        setHint.hidden = !isSet;
+        const type = isBracelet ? style.value : category.value;
+        for (const piece of fields) {
+            const visible = isSet || piece.dataset.dimensionType === type;
+            piece.hidden = !visible;
+            piece.disabled = !visible;
+            const required = form.hasAttribute('data-new-product') || type === 'bangle';
+            for (const field of piece.querySelectorAll('[data-primary-dimension]')) {
+                field.required = required && visible && !isSet;
+            }
+        }
+    };
+    category.addEventListener('change', sync);
+    style.addEventListener('change', sync);
+    sync();
+}
+
 const collectionNavigation = document.querySelector('[data-collection-tabs]');
 if (collectionNavigation) {
     const tabs = Array.from(collectionNavigation.querySelectorAll('[data-collection-tab]'));
@@ -146,6 +176,12 @@ if (categorySlider) {
     updateControls();
 }
 
+for (const link of document.querySelectorAll('.product-tool-links a')) {
+    const tool = document.getElementById(link.hash.slice(1));
+    if (location.hash === link.hash) tool.open = true;
+    link.addEventListener('click', () => { tool.open = true; });
+}
+
 const rateBar = document.querySelector('[data-rate-url]');
 if (rateBar) {
     const minute = 60_000;
@@ -164,6 +200,15 @@ if (rateBar) {
     const clearPrice = document.querySelector('[data-clear-price]');
     const refresh = clearPrice?.querySelector('[data-clear-refresh]');
     const feedback = clearPrice?.querySelector('[data-clear-feedback]');
+    const segments = Array.from(clearPrice?.querySelectorAll('[data-clear-segment]') ?? []);
+
+    function highlightSegment() {
+        const selected = clearPrice.querySelector('[data-clear-part][open]')?.dataset.clearPart;
+        const active = segments.find(segment => segment.dataset.clearSegment === selected
+            && parseFloat(segment.getAttribute('stroke-dasharray')) > 0);
+        for (const segment of segments) segment.classList.toggle('is-muted', Boolean(active && segment !== active));
+    }
+
     let lastCheck = Date.now();
     let timer;
     let checking = false;
@@ -201,9 +246,6 @@ if (rateBar) {
                     const formatter = field.closest('[data-clear-price]') ? persianPrice : numberFormat;
                     field.textContent = formatter.format(quote[field.dataset.quoteField]);
                 }
-                for (const segment of panel.querySelectorAll('[data-clear-segment]')) {
-                    segment.style.flexGrow = String(Math.max(0, quote[segment.dataset.clearSegment] || 0));
-                }
                 if (clearPrice && panel.contains(clearPrice)) {
                     const time = clearPrice.querySelector('[data-clear-time]');
                     const origin = clearPrice.querySelector('[data-clear-source]');
@@ -214,6 +256,15 @@ if (rateBar) {
                     origin.textContent = rate.source ?? '';
                     origin.hidden = !rate.source;
                     const gross = quote.total + quote.discount;
+                    clearPrice.querySelector('[data-clear-gross]').textContent = persianPrice.format(gross);
+                    let offset = 0;
+                    for (const segment of segments) {
+                        const share = gross > 0 ? quote[segment.dataset.clearSegment] / gross * 100 : 0;
+                        segment.setAttribute('stroke-dasharray', `${share} 100`);
+                        segment.setAttribute('stroke-dashoffset', String(-offset));
+                        offset += share;
+                    }
+                    highlightSegment();
                     for (const share of clearPrice.querySelectorAll('[data-clear-share]')) {
                         share.textContent = persianPercent.format(gross > 0 ? quote[share.dataset.clearShare] / gross : 0);
                     }
@@ -250,12 +301,7 @@ if (rateBar) {
                 : 'به‌روزرسانی انجام نشد. دوباره تلاش کنید.';
         });
         for (const part of clearPrice.querySelectorAll('[data-clear-part]')) {
-            part.addEventListener('toggle', () => {
-                const selected = clearPrice.querySelector('[data-clear-part][open]')?.dataset.clearPart;
-                for (const segment of clearPrice.querySelectorAll('[data-clear-segment]')) {
-                    segment.classList.toggle('is-muted', Boolean(selected && selected !== 'discount' && segment.dataset.clearSegment !== selected));
-                }
-            });
+            part.addEventListener('toggle', highlightSegment);
         }
     }
 
@@ -285,6 +331,20 @@ for (const piece of document.querySelectorAll('[data-fit-piece]')) {
     const format = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 });
     const methods = Array.from(piece.querySelectorAll('[data-fit-method]'));
     const neckPreview = piece.querySelector('[data-fit-neck-preview]');
+    const productSize = Number(piece.dataset.fitProductSize);
+    const extension = Number(piece.dataset.fitExtension);
+
+    function compare(target, unit) {
+        if (!productSize) return '';
+        const shown = format.format(productSize);
+        const difference = Math.round((productSize - target) * 10) / 10;
+        if (extension && target >= productSize && target <= productSize + extension) {
+            return `اندازهٔ انتخابی در بازهٔ تنظیم این محصول است (${shown} تا ${format.format(productSize + extension)} ${unit}).`;
+        }
+        if (!difference) return `اندازهٔ ثبت‌شدهٔ محصول هم ${shown} ${unit} است.`;
+        const direction = difference > 0 ? 'بیشتر' : 'کمتر';
+        return `اندازهٔ محصول ${shown} ${unit} است، حدود ${format.format(Math.abs(difference))} ${unit} ${direction} از اندازهٔ انتخابی.`;
+    }
 
     function showResult(title, measurement = '', note = '') {
         label.textContent = title;
@@ -328,13 +388,16 @@ for (const piece of document.querySelectorAll('[data-fit-piece]')) {
             if (piece.dataset.fitPiece === 'ring') {
                 const diameter = method.dataset.fitMethod === 'diameter' ? length : length / Math.PI;
                 const circumference = Math.round(diameter * Math.PI);
-                showResult('قطر داخلی تقریبی حلقه', `${format.format(diameter)} میلی‌متر`, `سایز اروپایی تقریبی ${format.format(circumference)}`);
+                const size = `سایز اروپایی تقریبی ${format.format(circumference)}`;
+                showResult('قطر داخلی تقریبی حلقه', `${format.format(diameter)} میلی‌متر`, [size, compare(diameter, 'میلی‌متر')].filter(Boolean).join(' · '));
+            } else if (piece.dataset.fitPiece === 'bangle') {
+                showResult('قطر داخلی النگوی مرجع', `${format.format(length)} میلی‌متر`, compare(length, 'میلی‌متر'));
             } else if (piece.dataset.fitPiece === 'earrings') {
                 const drop = length <= 15 ? 'آویز کوتاه' : length <= 35 ? 'آویز متوسط' : 'آویز بلند';
-                showResult('طول آویز دلخواه شما', `${format.format(length)} میلی‌متر`, `${drop} · با طول ثبت‌شدهٔ گوشواره مقایسه کنید.`);
+                showResult('طول آویز دلخواه شما', `${format.format(length)} میلی‌متر`, [drop, compare(length, 'میلی‌متر')].filter(Boolean).join(' · '));
             } else {
                 const suggested = length + Number(style.value);
-                showResult('طول پیشنهادی تقریبی با قفل', `${format.format(suggested)} سانتی‌متر`, style.selectedOptions[0].textContent);
+                showResult('طول پیشنهادی تقریبی با قفل', `${format.format(suggested)} سانتی‌متر`, compare(suggested, 'سانتی‌متر') || style.selectedOptions[0].textContent);
             }
         }
 

@@ -14,6 +14,13 @@ final class PersianFormat
         return CalendarUtils::convertNumbers(number_format($value, 0, '.', '٬'));
     }
 
+    public static function measurement(float $value): string
+    {
+        $formatted = rtrim(rtrim(number_format($value, 1, '.', ''), '0'), '.');
+
+        return CalendarUtils::convertNumbers(str_replace('.', '٫', $formatted));
+    }
+
     public static function dateTime(?string $timestamp, string $format = 'Y/m/d H:i'): ?string
     {
         if (! $timestamp) {

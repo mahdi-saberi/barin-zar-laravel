@@ -12,6 +12,7 @@ use App\Services\OrderPayments;
 use App\Services\Payments\Gateways;
 use App\Services\Pricing;
 use App\Services\RateUpdater;
+use App\Support\ProductDimensions;
 use App\Support\IranianIdentity;
 use App\Support\Media;
 use App\Support\RichText;
@@ -109,7 +110,6 @@ class Admin extends Controller
             'product' => [
                 'name' => ['نام', 'required|string|max:140'], 'description' => ['توضیحات', 'nullable|string|max:12000', 'richtext'],
                 'category' => ['دسته', 'required|in:'.implode(',', array_keys(config('barin.categories'))), 'category'],
-                'dimensions' => ['ابعاد واقعی محصول (با واحد؛ مثلاً طول ۴۵ سانتی‌متر یا قطر داخلی ۱۷ میلی‌متر)', 'nullable|string|max:500'],
                 'milligrams' => ['وزن به میلی‌گرم', 'required|integer|between:1,250000', 'number'],
                 'labor' => ['اجرت (تومان)', 'required|integer|between:0,100000000000', 'number'],
                 'cost' => ['بهای تمام‌شده یک قطعه (تومان)', 'required|integer|between:0,100000000000', 'number'],
@@ -398,6 +398,7 @@ class Admin extends Controller
             $rules['original_stock'] = 'required_with:edit|nullable|integer|min:0';
             $rules['images'] = 'required_without:media|nullable|string|max:6000';
             $rules['image_alts'] = 'nullable|string|max:1800';
+            $rules['bracelet_style'] = 'nullable|in:bracelet,bangle';
         }
         $mediaFields = array_keys(array_filter($fields, fn ($field) => ($field[2] ?? '') === 'media'));
         foreach ($mediaFields as $name) {
@@ -439,7 +440,17 @@ class Admin extends Controller
         unset($validated['slug'], $validated['edit'], $validated['original_stock']);
 
         $legacyGallery = $kind === 'product' && !isset($validated['media']);
+        $dimensions = null;
         if ($kind === 'product') {
+            if ($edit === null || $request->has('measurements')) {
+                $dimensions = ProductDimensions::validate(
+                    $validated['category'],
+                    $request->input('measurements', []),
+                    $validated['bracelet_style'] ?? 'bracelet',
+                    $edit === null,
+                );
+            }
+            unset($validated['bracelet_style']);
             foreach (['milligrams', 'labor', 'cost', 'profit_bps', 'discount_bps', 'tax_bps', 'stock'] as $field) {
                 $validated[$field] = (int) $validated[$field];
             }
@@ -459,7 +470,7 @@ class Admin extends Controller
         }
 
         try {
-            DB::transaction(function () use ($kind, $slug, $edit, $originalStock, $validated, $legacyGallery) {
+            DB::transaction(function () use ($kind, $slug, $edit, $originalStock, $validated, $legacyGallery, $dimensions) {
                 if ($kind === 'settings') {
                     $settings = Entry::where(compact('kind', 'slug'))->lockForUpdate()->first();
                     $data = $settings?->data ?? [];
@@ -472,7 +483,7 @@ class Admin extends Controller
                     return;
                 }
                 if ($edit === null) {
-                    Entry::create(compact('kind', 'slug') + ['data' => $validated]);
+                    Entry::create(compact('kind', 'slug') + ['data' => $validated, 'product_dimensions' => $dimensions]);
 
                     return;
                 }
@@ -498,7 +509,16 @@ class Admin extends Controller
                     }
                     $validated['stock'] = $data['stock'];
                 }
-                $entry->update(['data' => array_replace($data, $validated)]);
+                $updates = ['data' => array_replace($data, $validated)];
+                if ($kind === 'product') {
+                    $sameCategory = ($data['category'] ?? null) === $validated['category'];
+                    if (!$sameCategory) {
+                        unset($updates['data']['dimensions']);
+                    }
+                    $updates['product_dimensions'] = $dimensions
+                        ?? ($sameCategory ? $entry->product_dimensions : null);
+                }
+                $entry->update($updates);
             }, 3);
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['slug' => 'این شناسه قبلاً ثبت شده است. برای تغییر آن، باز کردن رکورد از فهرست لازم است.']);

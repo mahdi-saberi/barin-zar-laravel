@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Entry extends Model
 {
-    protected $fillable = ['kind', 'slug', 'data'];
+    protected $fillable = ['kind', 'slug', 'data', 'product_dimensions'];
 
     protected function casts(): array
     {
-        return ['data' => 'array'];
+        return ['data' => 'array', 'product_dimensions' => 'array'];
     }
 
     public function scopeProducts(Builder $query): Builder
