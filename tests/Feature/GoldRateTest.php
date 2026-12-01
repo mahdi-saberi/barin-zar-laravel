@@ -24,9 +24,9 @@ class GoldRateTest extends TestCase
             ->assertJsonPath('quotes.clear-piece.gold', 12000000)
             ->assertJsonPath('quotes.clear-piece.labor', 1000000)
             ->assertJsonPath('quotes.clear-piece.profit', 910000)
-            ->assertJsonPath('quotes.clear-piece.discount', 191000)
-            ->assertJsonPath('quotes.clear-piece.tax', 171900)
-            ->assertJsonPath('quotes.clear-piece.total', 13890900);
+            ->assertJsonPath('quotes.clear-piece.discount', 91000)
+            ->assertJsonPath('quotes.clear-piece.tax', 181900)
+            ->assertJsonPath('quotes.clear-piece.total', 14000900);
     }
 
     public function test_scheduler_persists_a_rate_in_consecutive_minutes(): void

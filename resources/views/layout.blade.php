@@ -2,6 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8">
+    <script>try { document.documentElement.dataset.storeTheme = localStorage.getItem("store-theme") === "dark" ? "dark" : "light"; } catch(e) {}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }}</title>
     <meta name="description" content="{{ $description }}">
@@ -34,6 +35,7 @@
             <button type="submit" aria-label="جست‌وجو"><span class="search-mark" aria-hidden="true"></span></button>
         </form>
         <div class="site-actions">
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="تغییر حالت روشن و تاریک" aria-pressed="false">◐</button>
             <a class="site-account" href="{{ route(auth()->check() ? 'account.index' : 'account.login') }}" aria-label="{{ auth()->check() ? 'حساب کاربری' : 'ورود و ثبت‌نام' }}">{{ auth()->check() ? 'حساب' : 'ورود' }}</a>
             <a class="site-basket" href="{{ route('cart.show') }}" aria-label="سبد خرید، {{ $cart->count() }} محصول">
                 <span class="bag-mark" aria-hidden="true"></span>

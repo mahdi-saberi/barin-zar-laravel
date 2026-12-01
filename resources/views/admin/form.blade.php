@@ -2,7 +2,7 @@
     $groups = match ($kind) {
         'product' => [
             'مشخصات محصول' => ['name', 'category', 'description', 'published'],
-            'موجودی و قیمت‌گذاری' => ['stock', 'milligrams', 'labor', 'cost', 'profit_bps', 'discount_bps', 'tax_bps'],
+            'موجودی و قیمت‌گذاری' => ['stock', 'milligrams', 'labor', 'profit_bps', 'discount_bps'],
             'عکس و ویدئو' => ['media'],
         ],
         'page' => [
@@ -14,7 +14,7 @@
             'زمان‌بندی و تخفیف' => ['start', 'end', 'discount_bps'],
         ],
         'settings' => [
-            'مشخصات فروشگاه' => ['brand', 'footer'],
+            'مشخصات فروشگاه' => ['brand', 'footer', 'tax_bps'],
             'اتصال نرخ طلا' => ['rate_url', 'rate_path', 'rate_unit', 'rate_token'],
             'اتصال استودیوی تصویر' => ['ai_url', 'ai_model', 'ai_token'],
         ],
@@ -68,6 +68,24 @@
                             <small>حروف لاتین، عدد، خط تیره و زیرخط. این شناسه در نشانی صفحه استفاده می‌شود.</small>
                         @endif
                     </label>
+                @endif
+                @if($kind === 'product' && in_array('labor', $names) && \App\Support\StaffAccess::allows(auth()->user(), 'settings'))
+                    @php($currentRate = \App\Models\Entry::getData('rate', 'latest')['value'] ?? 0)
+                    <label>🔒 بهای تمام‌شده محاسباتی (تومان)
+                        <input readonly data-cost-preview data-cost-rate="{{ $currentRate }}" value="{{ $currentRate ? number_format(round($currentRate * ($record['milligrams'] ?? 0) / 1000) + ($record['labor'] ?? 0)) : 'نرخ ناموجود' }}">
+                    </label>
+                    <script>
+                    document.addEventListener('DOMContentLoaded', () => {
+                        const output = document.querySelector('[data-cost-preview]');
+                        const form = output.closest('form');
+                        const update = () => {
+                            const rate = Number(output.dataset.costRate);
+                            output.value = rate ? new Intl.NumberFormat('fa-IR').format(Math.round(rate * Number(form.elements.milligrams.value) / 1000) + Number(form.elements.labor.value)) : 'نرخ ناموجود';
+                        };
+                        form.addEventListener('input', update);
+                        update();
+                    });
+                    </script>
                 @endif
                 @foreach($names as $name)
                     @include('admin.field', ['field' => $fields[$name]])

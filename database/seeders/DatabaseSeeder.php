@@ -55,8 +55,8 @@ class DatabaseSeeder extends Seeder
                 'product_dimensions' => $measurements,
                 'data' => compact('name', 'category', 'milligrams') + [
                     'labor' => $isVariant ? 800000 + ($index % 12) * 150000 : 1600000,
-                    'profit_bps' => 500, 'tax_bps' => 0, 'discount_bps' => $isVariant && $index % 5 === 0 ? 500 : 0,
-                    'stock' => $isVariant ? 1 + ($index % 8) : 3, 'cost' => 0, 'description' => 'طلای زرد ۱۸ عیار. نمونه نمایشی گالری برین‌زر.',
+                    'profit_bps' => 500, 'discount_bps' => $isVariant && $index % 5 === 0 ? 500 : 0,
+                    'stock' => $isVariant ? 1 + ($index % 8) : 3, 'description' => 'طلای زرد ۱۸ عیار. نمونه نمایشی گالری برین‌زر.',
                     'images' => $isBangle ? ['/assets/bangle-demo.webp'] : $images,
                     'image_alts' => $isBangle ? ['تصویر نمونهٔ النگوی گرد'] : $alts,
                 ],

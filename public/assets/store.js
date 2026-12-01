@@ -494,3 +494,15 @@ for (const piece of document.querySelectorAll('[data-fit-piece]')) {
 
     result.hidden = false;
 }
+
+const themeToggle = document.querySelector('[data-theme-toggle]');
+if (themeToggle) {
+    const root = document.documentElement;
+    const sync = () => themeToggle.setAttribute('aria-pressed', String(root.dataset.storeTheme === 'dark'));
+    sync();
+    themeToggle.addEventListener('click', () => {
+        root.dataset.storeTheme = root.dataset.storeTheme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('store-theme', root.dataset.storeTheme); } catch {}
+        sync();
+    });
+}

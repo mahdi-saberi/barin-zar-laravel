@@ -1237,3 +1237,15 @@ small { color: var(--muted); }
 .visual-fit-help summary { display: list-item; min-height: 38px; padding-block: 6px; color: #eed9b7; font-size: 13px; cursor: pointer; }
 .visual-fit-help p + p { margin-block-start: 5px; }
 .visual-fit-help .dimension-figure { color-scheme: light; }
+
+/* Shared light/dark palette */
+.theme-toggle { background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 50%; min-width: 36px; min-height: 36px; cursor: pointer; }
+.visual-fit { background: var(--pearl); color: var(--ink); border: 1px solid var(--line); }
+.visual-fit-heading, .visual-fit-preview figcaption, .visual-fit-results dt, .visual-fit-sample, .visual-fit-compare, .visual-fit-registered, .visual-fit-help p { color: var(--muted); }
+.visual-fit-mode, .visual-fit-input, .visual-fit-input input { background: var(--linen); color: var(--ink); border-color: var(--line); }
+.visual-fit-shape span, .visual-fit-results div:first-child dd, .visual-fit-help summary { color: var(--gold); }
+.visual-fit-estimate, .visual-fit-help { border-color: var(--line); }
+.visual-fit-error { color: #b94b42; }
+html[data-store-theme="dark"] { color-scheme: dark; --ink: #f0e9dd; --pearl: #211f1d; --linen: #302c27; --line: #51483d; --muted: #c6bdb0; --gold: #e4c28a; }
+html[data-store-theme="dark"] body, html[data-store-theme="dark"] :is(.store-header,.site-masthead,.store-nav,.product-buy-card,.purchase-dock,.product-tool,.product-tool-body,.product-card-link,.store-form,.catalog-filter,.cart-summary,.account-card) { background-color: var(--pearl); color: var(--ink); }
+html[data-store-theme="dark"] :is(input,select,textarea) { background-color: var(--linen); color: var(--ink); border-color: var(--line); }
