@@ -44,7 +44,7 @@
                 <div class="category-gallery" id="category-slider" role="region" aria-labelledby="category-heading" tabindex="0">
                     @foreach($categories as $key => $label)
                         @php
-                            $cover = $previews->get($key)?->first()?->data['images'][0] ?? null;
+                            $cover = $previews->get($key)?->first()?->data['images'][0] ?? config('barin.catalog.collections.'.$key.'.thumb');
                         @endphp
                         <a class="category-card" href="{{ route('shop.category', $key) }}">
                             <span class="category-media">
@@ -115,7 +115,7 @@
                 <div class="budget-band">
                     <h2 id="budget-heading">{{ $page['budget_heading'] ?? 'هدیه با بودجهٔ شما' }}</h2>
                     @foreach([$page['budget_low'] ?? 30000000, $page['budget_high'] ?? 50000000] as $budget)
-                        <a href="{{ route('shop.index', ['max' => $budget]) }}">تا <bdi>{{ number_format($budget) }}</bdi> تومان <span aria-hidden="true">←</span></a>
+                        <a href="{{ route('shop.index', ['max' => $budget]) }}">تا <bdi>{{ \App\Support\PersianFormat::number($budget) }}</bdi> تومان <span aria-hidden="true">←</span></a>
                     @endforeach
                 </div>
             </section>
