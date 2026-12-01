@@ -14,6 +14,11 @@
     <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('assets/storefront.css') }}">
     <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('assets/rich-content.css') }}">
     <script defer src="{{ \App\Support\AssetUrl::versioned('assets/store.js') }}"></script>
+    @if(config('analytics.enabled'))
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="barin-analytics" content="{{ route('analytics.event', [], false) }}">
+        <script defer src="{{ \App\Support\AssetUrl::versioned('assets/analytics.js') }}"></script>
+    @endif
     @if($schema)<script type="application/ld+json">{!! json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>@endif
 </head>
 <body @class(['home-page' => $mode === 'home', 'home-with-hero' => $mode === 'home' && $homeHero, 'theme-'.$theme => $theme])>
