@@ -18,7 +18,7 @@ final class StaffAccess
         'catalog' => ['content'],
         'orders' => ['orders', 'fulfill', 'customers'],
         'finance' => ['orders', 'finance', 'customers'],
-        'admin' => ['content', 'orders', 'fulfill', 'finance', 'customers', 'settings', 'gateways'],
+        'admin' => ['content', 'orders', 'fulfill', 'finance', 'customers', 'settings', 'gateways', 'analytics'],
     ];
 
     public static function owner(?User $user): bool

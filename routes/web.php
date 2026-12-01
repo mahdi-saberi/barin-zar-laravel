@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [Store::class, 'show'])->name('home');
 Route::get('/shop', [Store::class, 'catalog'])->name('shop.index');
 Route::get('/shop/category/{category}', [Store::class, 'catalog'])->name('shop.category');
+Route::post('/analytics/event', \App\Http\Controllers\AnalyticsEvent::class)->middleware('throttle:30,1')->name('analytics.event');
 Route::get('/gold-rate', [Store::class, 'goldRate'])->name('shop.gold-rate');
 Route::get('/cart', fn (Request $request, Store $store) => $store->show($request, 'cart'))->name('cart.show');
 Route::get('/product/{slug}', fn (Request $request, Store $store, string $slug) => $store->show($request, 'product', $slug))->name('product.show');
@@ -60,6 +61,7 @@ Route::get('/login', [Admin::class, 'loginForm'])->name('login');
 Route::post('/login', [Admin::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/', [Admin::class, 'index'])->name('admin.index');
+    Route::get('/analytics/export', \App\Http\Controllers\AnalyticsExport::class)->name('admin.analytics.export');
     Route::get('/export', [Admin::class, 'export'])->name('admin.export');
     Route::post('/save/{kind}', [Admin::class, 'save'])->name('admin.save');
     Route::patch('/products/{slug}/visibility', [Admin::class, 'visibility'])->name('admin.products.visibility');
