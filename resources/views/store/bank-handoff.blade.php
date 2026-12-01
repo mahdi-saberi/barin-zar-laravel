@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
     <title>انتقال به درگاه پرداخت</title>
-    <link rel="stylesheet" href="{{ asset('assets/storefront.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('assets/storefront.css') }}">
     <script defer src="{{ asset('assets/bank-handoff.js') }}"></script>
 </head>
 <body>

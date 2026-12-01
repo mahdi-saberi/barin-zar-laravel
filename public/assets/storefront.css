@@ -984,7 +984,7 @@ small { color: var(--muted); }
 .clear-chart-label { color: var(--muted); font-size: 12px; text-align: center; }
 .clear-donut { display: grid; place-items: center; width: min(100%, 204px); aspect-ratio: 1; }
 .clear-donut > * { grid-area: 1 / 1; }
-.clear-donut svg { width: 100%; transform: rotate(-90deg); }
+.clear-donut svg { width: 100%; height: auto; transform: rotate(-90deg); }
 .clear-donut circle { fill: none; stroke: var(--part); stroke-width: 13; transition: opacity .16s ease; }
 .clear-donut .clear-track { stroke: #ece5d8; }
 .clear-donut .is-muted { opacity: .25; }
@@ -1092,7 +1092,7 @@ small { color: var(--muted); }
     color: var(--muted);
     font-size: 13px;
 }
-.fit-neck-preview svg { width: min(100%, 210px); }
+.fit-neck-preview svg { width: min(100%, 210px); height: auto; }
 .fit-neck-preview path { fill: none; stroke: #9c8b72; stroke-width: 2; }
 .fit-neck-preview .fit-neck-outline { stroke: #576272; stroke-width: 1.5; }
 .fit-neck-preview .is-selected { stroke: #76572f; stroke-width: 5; }
@@ -1119,7 +1119,7 @@ small { color: var(--muted); }
     border-radius: 9px;
     background: #f8f4eb;
 }
-.dimension-figure svg { width: 100%; max-height: 186px; }
+.dimension-figure svg { width: 100%; height: auto; max-height: 186px; }
 .dimension-halo { fill: #f1e8d7; }
 .dimension-jewel { fill: none; stroke: #a27539; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .dimension-arrow { fill: none; stroke: #435b60; stroke-width: 1.35; }

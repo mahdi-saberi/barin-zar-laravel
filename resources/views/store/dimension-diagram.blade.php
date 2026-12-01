@@ -11,14 +11,14 @@
     };
 @endphp
 <figure class="dimension-figure" data-dimension-diagram="{{ $type }}">
-    <svg viewBox="0 0 280 155" aria-hidden="true">
+    <svg width="280" height="155" viewBox="0 0 280 155" fill="none" aria-hidden="true">
         <defs>
             <marker id="dimension-arrow-{{ $type }}" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto-start-reverse">
                 <path d="M0 0 5 2.5 0 5z" fill="#435b60"/>
             </marker>
         </defs>
-        <circle class="dimension-halo" cx="140" cy="76" r="67"/>
-        <g class="dimension-jewel">
+        <circle class="dimension-halo" fill="#f1e8d7" cx="140" cy="76" r="67"/>
+        <g class="dimension-jewel" stroke="#a27539" stroke-width="2.6">
             @switch($type)
                 @case('ring')
                     <circle cx="140" cy="68" r="49"/>
@@ -60,12 +60,12 @@
         @foreach($arrows as $key => [$x1, $y1, $x2, $y2])
             @continue(!isset($values[$key]))
             @if($type === 'necklace' && $key === 'length')
-                <path class="dimension-arrow" d="M47 35 Q53 102 140 107 Q227 102 233 35" marker-start="url(#dimension-arrow-{{ $type }})" marker-end="url(#dimension-arrow-{{ $type }})"/>
-                <text class="dimension-marker" x="140" y="77">۱</text>
+                <path class="dimension-arrow" stroke="#435b60" stroke-width="1.35" d="M47 35 Q53 102 140 107 Q227 102 233 35" marker-start="url(#dimension-arrow-{{ $type }})" marker-end="url(#dimension-arrow-{{ $type }})"/>
+                <text class="dimension-marker" fill="#304a50" text-anchor="middle" x="140" y="77">۱</text>
                 @continue
             @endif
-            <line class="dimension-arrow" x1="{{ $x1 }}" y1="{{ $y1 }}" x2="{{ $x2 }}" y2="{{ $y2 }}" marker-start="url(#dimension-arrow-{{ $type }})" marker-end="url(#dimension-arrow-{{ $type }})"/>
-            <text class="dimension-marker" x="{{ $x1 === $x2 ? $x1 + 11 : ($x1 + $x2) / 2 }}" y="{{ $y1 === $y2 ? $y1 - 5 : ($y1 + $y2) / 2 + 5 }}">{{ $loop->first ? '۱' : '۲' }}</text>
+            <line class="dimension-arrow" stroke="#435b60" stroke-width="1.35" x1="{{ $x1 }}" y1="{{ $y1 }}" x2="{{ $x2 }}" y2="{{ $y2 }}" marker-start="url(#dimension-arrow-{{ $type }})" marker-end="url(#dimension-arrow-{{ $type }})"/>
+            <text class="dimension-marker" fill="#304a50" text-anchor="middle" x="{{ $x1 === $x2 ? $x1 + 11 : ($x1 + $x2) / 2 }}" y="{{ $y1 === $y2 ? $y1 - 5 : ($y1 + $y2) / 2 + 5 }}">{{ $loop->first ? '۱' : '۲' }}</text>
         @endforeach
     </svg>
     <figcaption>

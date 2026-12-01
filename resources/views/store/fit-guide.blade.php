@@ -42,7 +42,7 @@
 @if($fitGuides)
 <details class="product-tool barin-fit" id="barin-fit" name="product-tools" data-fit-category="{{ $productCategory }}">
     <summary class="product-tool-summary">
-        <svg class="product-tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21z M13 6l2 2m-5 1 2 2m-5 1 2 2"/></svg>
+        <svg class="product-tool-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21z M13 6l2 2m-5 1 2 2m-5 1 2 2"/></svg>
         <span>
             <strong class="product-tool-title">راهنمای هوشمند اندازه و تناسب</strong>
             <span>ابعاد و اندازه‌گیری {{ $fitLabels[$fitType] }}</span>
@@ -111,7 +111,7 @@
                 </div>
                 @if($type === 'necklace')
                     <figure class="fit-neck-preview" data-fit-neck-preview>
-                        <svg viewBox="0 0 280 124" aria-hidden="true">
+                        <svg width="210" height="93" viewBox="0 0 280 124" fill="none" stroke="#76572f" stroke-width="2" aria-hidden="true">
                             <path class="fit-neck-outline" d="M105 8 V30 Q105 48 60 55 L25 75 M175 8 V30 Q175 48 220 55 L255 75"/>
                             <path data-fit-neck-position="3" d="M100 35 Q140 82 180 35"/>
                             <path data-fit-neck-position="10" d="M91 43 Q140 122 189 43"/>
