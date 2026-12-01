@@ -20,9 +20,12 @@ class HttpsRoutingTest extends TestCase
     {
         config(['app.url' => self::PUBLIC, 'session.secure' => null]);
 
+        $cssVersion = substr(hash_file('sha256', public_path('assets/storefront.css')), 0, 16);
+        $scriptVersion = substr(hash_file('sha256', public_path('assets/store.js')), 0, 16);
         $product = $this->get(self::INTERNAL.'/product/leaf')->assertOk()
             ->assertSee('action="/cart/leaf"', false)
-            ->assertSee('href="'.self::PUBLIC.'/assets/storefront.css"', false)
+            ->assertSee('href="'.self::PUBLIC.'/assets/storefront.css?v='.$cssVersion.'"', false)
+            ->assertSee('src="'.self::PUBLIC.'/assets/store.js?v='.$scriptVersion.'"', false)
             ->assertDontSee(self::INTERNAL, false);
         $this->assertTrue($product->getCookie(config('session.cookie'), false)->isSecure());
 
@@ -44,11 +47,14 @@ class HttpsRoutingTest extends TestCase
         $user = User::factory()->create(['password' => 'test-admin-password']);
         config(['app.url' => self::PUBLIC, 'barin.admin_email' => $user->email]);
 
+        $adminCssVersion = substr(hash_file('sha256', public_path('assets/admin.css')), 0, 16);
+        $scriptVersion = substr(hash_file('sha256', public_path('assets/store.js')), 0, 16);
         $adminPath = '/admin?page=2&tab=product';
         $this->get(self::INTERNAL.$adminPath)->assertRedirect(self::PUBLIC.'/login');
         $this->get(self::INTERNAL.'/login/')->assertOk()
             ->assertSee('action="/login"', false)
-            ->assertSee('href="'.self::PUBLIC.'/assets/admin.css"', false);
+            ->assertSee('href="'.self::PUBLIC.'/assets/admin.css?v='.$adminCssVersion.'"', false)
+            ->assertSee('src="'.self::PUBLIC.'/assets/store.js?v='.$scriptVersion.'"', false);
 
         $this->from(self::INTERNAL.':80/login')->post(self::INTERNAL.'/login', [
             'email' => $user->email,

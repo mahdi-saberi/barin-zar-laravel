@@ -10,9 +10,9 @@
     <meta property="og:title" content="{{ $title }}">
     <meta property="og:description" content="{{ $description }}">
     @if($ogImage)<meta property="og:image" content="{{ url($ogImage) }}">@endif
-    <link rel="stylesheet" href="{{ asset('assets/storefront.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/rich-content.css') }}">
-    <script defer src="{{ asset('assets/store.js') }}"></script>
+    <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('assets/storefront.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\AssetUrl::versioned('assets/rich-content.css') }}">
+    <script defer src="{{ \App\Support\AssetUrl::versioned('assets/store.js') }}"></script>
     @if($schema)<script type="application/ld+json">{!! json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!}</script>@endif
 </head>
 <body @class(['home-page' => $mode === 'home', 'home-with-hero' => $mode === 'home' && $homeHero, 'theme-'.$theme => $theme])>
