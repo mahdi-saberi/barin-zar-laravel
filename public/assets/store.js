@@ -514,3 +514,37 @@ for (const preview of document.querySelectorAll('[data-number-readable]')) {
     input.addEventListener('input', update);
     update();
 }
+
+// Admin live pricing preview
+                    document.addEventListener('DOMContentLoaded', () => {
+                        const panel = document.querySelector('[data-live-price]');
+                        if (!panel) return;
+                        const form = panel.closest('form');
+                        const format = new Intl.NumberFormat('fa-IR');
+                        const read = name => {
+                            const field = form.elements.namedItem(name);
+                            const value = Number(field?.value);
+                            return Number.isSafeInteger(value) && value >= 0 ? value : null;
+                        };
+                        const update = () => {
+                            const rate = Number(panel.dataset.rate);
+                            const weight = read('milligrams'), labor = read('labor');
+                            const profitBps = read('profit_bps'), discountBps = read('discount_bps');
+                            const outputs = panel.querySelectorAll('[data-live-part]');
+                            if (!rate || [weight, labor, profitBps, discountBps].includes(null) || profitBps > 10000 || discountBps > 10000) {
+                                outputs.forEach(el => el.textContent = '—');
+                                return;
+                            }
+                            const gold = Math.floor((rate * weight + 500) / 1000);
+                            const cost = gold + labor;
+                            const profit = Math.floor((cost * profitBps + 5000) / 10000);
+                            const discount = Math.floor(profit * Math.max(discountBps, Number(panel.dataset.promo)) / 10000);
+                            const tax = Math.floor(((labor + profit - discount) * Number(panel.dataset.tax) + 5000) / 10000);
+                            const total = cost + profit - discount + tax;
+                            const parts = {gold, labor, cost, profit, discount: -discount, tax, total};
+                            outputs.forEach(el => el.textContent = format.format(parts[el.dataset.livePart]));
+                        };
+                        form.addEventListener('input', update);
+                        form.addEventListener('change', update);
+                        update();
+                    });
