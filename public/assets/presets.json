@@ -256,5 +256,11 @@
     "category": "general",
     "title": "استایل رسمی",
     "prompt": "Edit the supplied product photograph. Preserve the exact metal tone, finish, silhouette, proportions, and the number, colour and placement of visible stones or motifs. Change only the scene, lighting and placement. Keep undocumented details out of view. Produce a photorealistic square photograph with controlled highlights, no extra jewellery, lettering added to the scene, or watermark. Show the piece with an adult model wearing a plain dark evening outfit. Use subtle studio lighting and a tight editorial crop. Cast a beautiful young adult Iranian woman with chestnut-brown hair in a low chignon. Use a midnight navy evening outfit (#142231) against slate blue. Where framing permits, include her face in three-quarter view. Keep the lighting neutral on the jewellery so the backdrop does not tint its metal or stones."
+  },
+  {
+    "id": 44,
+    "category": "bangle",
+    "title": "النگو روی مچ",
+    "prompt": "Photorealistic close-up of an adult Iranian woman's wrist wearing the exact rigid bangle from the reference. Preserve diameter, width, geometry, finish, stones and motifs. Warm ivory and charcoal styling, soft light, no additional jewelry or text."
   }
 ]
