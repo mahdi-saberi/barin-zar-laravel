@@ -39,7 +39,7 @@ final class CommerceAnalytics
         $visit = $session->get('analytics.visit', []);
         if (($visit['last'] ?? 0) < now()->timestamp - 1800 || ($visit['visitor'] ?? null) !== $visitor) {
             $ref = parse_url((string) $request->header('referer'), PHP_URL_HOST);
-            $ref = is_string($ref) && $ref !== $request->getHost() && preg_match('/^[a-z0-9.-]{1,120}$/i', $ref) ? strtolower($ref) : 'direct';
+            $ref = is_string($ref) && strcasecmp($ref, $request->getHost()) !== 0 && preg_match('/^[a-z0-9.-]{1,120}$/i', $ref) ? strtolower($ref) : 'direct';
             $source = $this->tag($request->query('utm_source')) ?: $ref;
             $visit = ['id' => (string) Str::uuid(), 'visitor' => $visitor, 'source' => $source,
                 'campaign' => $this->tag($request->query('utm_campaign'))];
@@ -57,10 +57,10 @@ final class CommerceAnalytics
 
     public function record(Request $request, string $event, array $fields = []): void
     {
-        if (!$this->eligible($request)) {
-            return;
-        }
         try {
+            if (!$this->eligible($request)) {
+                return;
+            }
             $agent = (string) $request->userAgent();
             $device = preg_match('/ipad|tablet|android(?!.*mobile)/i', $agent) ? 'tablet'
                 : (preg_match('/mobile|iphone|android/i', $agent) ? 'mobile' : 'desktop');
