@@ -14,9 +14,14 @@ final class PersianFormat
         return CalendarUtils::convertNumbers(number_format($value, 0, '.', '٬'));
     }
 
+    public static function decimal(float $value, int $precision = 3): string
+    {
+        return CalendarUtils::convertNumbers(number_format($value, $precision, '٫', '٬'));
+    }
+
     public static function measurement(float $value): string
     {
-        $formatted = rtrim(rtrim(number_format($value, 1, '.', ''), '0'), '.');
+        $formatted = rtrim(rtrim(number_format($value, 1, '.', '٬'), '0'), '.');
 
         return CalendarUtils::convertNumbers(str_replace('.', '٫', $formatted));
     }
