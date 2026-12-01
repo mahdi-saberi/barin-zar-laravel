@@ -109,6 +109,7 @@ class Admin extends Controller
             'product' => [
                 'name' => ['نام', 'required|string|max:140'], 'description' => ['توضیحات', 'nullable|string|max:12000', 'richtext'],
                 'category' => ['دسته', 'required|in:'.implode(',', array_keys(config('barin.categories'))), 'category'],
+                'dimensions' => ['ابعاد واقعی محصول (با واحد؛ مثلاً طول ۴۵ سانتی‌متر یا قطر داخلی ۱۷ میلی‌متر)', 'nullable|string|max:500'],
                 'milligrams' => ['وزن به میلی‌گرم', 'required|integer|between:1,250000', 'number'],
                 'labor' => ['اجرت (تومان)', 'required|integer|between:0,100000000000', 'number'],
                 'cost' => ['بهای تمام‌شده یک قطعه (تومان)', 'required|integer|between:0,100000000000', 'number'],
