@@ -230,3 +230,35 @@ if (checkoutForm) {
     checkoutForm.elements.delivery.addEventListener('change', updateAddress);
     updateAddress();
 }
+
+// Local size guidance: no personal measurements are transmitted or stored.
+for (const guide of document.querySelectorAll('[data-fit-category]')) {
+    const controls = guide.querySelector('[data-fit-controls]');
+    if (!controls) continue;
+    const input = guide.querySelector('[data-fit-measure]');
+    const style = guide.querySelector('[data-fit-style]');
+    const result = guide.querySelector('[data-fit-result]');
+    const category = guide.dataset.fitCategory;
+    const ranges = { ring: [40, 85], bracelet: [10, 30], anklet: [15, 40], necklace: [25, 65] };
+    const allowances = { bracelet: [1, 1.5, 2.5], anklet: [1, 2, 3], necklace: [3, 10, 20] };
+    const format = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 });
+    const update = () => {
+        const raw = input.value.trim().replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776)).replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/[٫,]/g, '.');
+        if (!raw) { result.textContent = 'اندازه خود را وارد کنید.'; return; }
+        const value = Number(raw);
+        const [min, max] = ranges[category];
+        if (!/^\\d+(?:\\.\\d+)?$/.test(raw) || !Number.isFinite(value) || value < min || value > max) {
+            result.textContent = 'اندازه‌ای بین ' + format.format(min) + ' و ' + format.format(max) + ' وارد کنید.';
+            return;
+        }
+        if (category === 'ring') {
+            result.textContent = 'قطر داخلی تقریبی: ' + format.format(value / Math.PI) + ' میلی‌متر؛ سایز اروپایی تقریبی: ' + format.format(Math.round(value)) + ' (بر اساس محیط داخلی).';
+        } else {
+            const index = ['close', 'normal', 'loose'].indexOf(style.value);
+            result.textContent = 'طول پیشنهادی تقریبی: ' + format.format(value + allowances[category][index]) + ' سانتی‌متر.';
+        }
+    };
+    input.addEventListener('input', update);
+    style?.addEventListener('change', update);
+    controls.hidden = false;
+}
