@@ -130,6 +130,8 @@ class Store extends Controller
         };
         $seo = Entry::getData('seo', $seoKey);
 
+        app(\App\Services\CommerceAnalytics::class)->page($request, $mode, $product, $category, $quotes->all(), $filters, $pagination?->total());
+
         return view('store', compact(
             'mode', 'slug', 'rate', 'products', 'quotes', 'product', 'page', 'seo', 'cart', 'campaigns',
             'categories', 'category', 'collections', 'pagination', 'filters'
@@ -223,11 +225,18 @@ class Store extends Controller
     public function changeCart(Request $request, string $slug)
     {
         abort_unless($request->boolean('remove') || Entry::products()->published()->where('slug', $slug)->exists(), 404);
-        $cart = collect($request->session()->get('cart', []))->reject(fn ($id) => $id === $slug);
+        $previous = collect($request->session()->get('cart', []));
+        $cart = $previous->reject(fn ($id) => $id === $slug);
         if (!$request->boolean('remove')) {
             $cart->push($slug);
         }
         $request->session()->put('cart', $cart->values()->all());
+        if ($previous->contains($slug) === $request->boolean('remove')) {
+            $entry = Entry::products()->where('slug', $slug)->first();
+            app(\App\Services\CommerceAnalytics::class)->record($request, $request->boolean('remove') ? 'remove_from_cart' : 'add_to_cart', [
+                'product' => $slug, 'category' => $entry?->data['category'] ?? null,
+            ]);
+        }
         return redirect('/cart');
     }
 
@@ -282,6 +291,7 @@ class Store extends Controller
 
             return $order;
         }, 3);
+        app(\App\Services\CommerceAnalytics::class)->record($request, 'checkout_started', ['order_id' => $order->id]);
         $request->session()->forget('cart');
 
         return redirect()->route('order.show', $order->reference)->with('notice', 'سفارش ثبت شد.');
