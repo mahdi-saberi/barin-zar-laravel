@@ -12,6 +12,20 @@ class CatalogTest extends TestCase
 
     protected $seed = true;
 
+    public function test_fit_guide_is_category_specific_and_shows_only_registered_dimensions(): void
+    {
+        foreach (array_keys(config('barin.categories')) as $category) {
+            $product = Entry::products()->published()->where('data->category', $category)->firstOrFail();
+            $this->get(route('product.show', $product->slug))->assertOk()
+                ->assertSee('data-fit-category="'.$category.'"', false)
+                ->assertSee('راهنمای هوشمند اندازه و تناسب')
+                ->assertSee('ابعاد دقیق این محصول هنوز ثبت نشده است');
+            $product->update(['data' => ['dimensions' => 'اندازه آزمایشی ۱۷ میلی‌متر'] + $product->data]);
+            $this->get(route('product.show', $product->slug))->assertOk()
+                ->assertSee('اندازه آزمایشی ۱۷ میلی‌متر');
+        }
+    }
+
     public function test_home_shows_three_previews_for_each_gold_category(): void
     {
         $response = $this->get('/')->assertOk();

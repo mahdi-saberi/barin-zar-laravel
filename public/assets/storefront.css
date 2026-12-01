@@ -887,3 +887,13 @@ small { color: var(--muted); }
 .barin-clear .clear-row-discount { color: #38764c; }
 .barin-clear .clear-total { border-block-start: 1px solid var(--line); margin-block-start: 8px; padding-block-start: 10px; font-weight: 700; color: var(--ink); }
 .barin-clear dd { margin: 0; text-align: end; }
+
+/* Barin Fit */
+.barin-fit { border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 10px; }
+.barin-fit h2 { font-size: 18px; margin: 0; }
+.barin-fit p, .barin-fit small { color: var(--muted); font-size: 14px; margin: 0; }
+.barin-fit [data-fit-controls]:not([hidden]) { display: grid; gap: 8px; }
+.barin-fit input, .barin-fit select { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; color: var(--ink); background: transparent; }
+.barin-fit [data-fit-result] { background: var(--linen); color: var(--ink); padding: 12px; border-radius: 8px; }
+.barin-fit svg { width: 100%; max-width: 280px; justify-self: center; }
+.barin-fit a { color: var(--gold); text-decoration: underline; }
