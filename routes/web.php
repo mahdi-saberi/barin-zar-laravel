@@ -61,6 +61,7 @@ Route::get('/login', [Admin::class, 'loginForm'])->name('login');
 Route::post('/login', [Admin::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/', [Admin::class, 'index'])->name('admin.index');
+    Route::get('/analytics/export', \App\Http\Controllers\AnalyticsExport::class)->name('admin.analytics.export');
     Route::get('/export', [Admin::class, 'export'])->name('admin.export');
     Route::post('/save/{kind}', [Admin::class, 'save'])->name('admin.save');
     Route::patch('/products/{slug}/visibility', [Admin::class, 'visibility'])->name('admin.products.visibility');
