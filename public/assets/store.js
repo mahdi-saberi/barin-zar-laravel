@@ -159,13 +159,19 @@ if (rateBar) {
     const endpoint = new URL(rateBar.dataset.rateUrl, window.location.href);
     for (const slug of slugs) endpoint.searchParams.append('products[]', slug);
     const numberFormat = new Intl.NumberFormat('en-US');
+    const persianPrice = new Intl.NumberFormat('fa-IR');
+    const persianPercent = new Intl.NumberFormat('fa-IR', { style: 'percent', maximumFractionDigits: 1 });
+    const clearPrice = document.querySelector('[data-clear-price]');
+    const refresh = clearPrice?.querySelector('[data-clear-refresh]');
+    const feedback = clearPrice?.querySelector('[data-clear-feedback]');
     let lastCheck = Date.now();
     let timer;
     let checking = false;
 
     async function refreshRate() {
-        if (document.hidden || checking) return;
+        if (document.hidden || checking) return false;
         checking = true;
+        if (refresh) refresh.disabled = true;
         lastCheck = Date.now();
 
         try {
@@ -174,11 +180,11 @@ if (rateBar) {
                 headers: { Accept: 'application/json' },
                 signal: AbortSignal.timeout(10_000),
             });
-            if (!response.ok) return;
+            if (!response.ok) return false;
 
             const rate = await response.json();
             rateBar.hidden = !rate.value;
-            if (!rate.value) return;
+            if (!rate.value) return false;
 
             price.textContent = rate.price;
             updated.textContent = rate.updated ?? '';
@@ -187,23 +193,43 @@ if (rateBar) {
             else updated.removeAttribute('datetime');
             source.textContent = rate.source ?? '';
             source.hidden = !rate.source;
+            let updatedClearPrice = false;
             for (const panel of panels) {
                 const quote = rate.quotes?.[panel.dataset.quoteSlug];
                 if (!Number.isSafeInteger(quote?.total)) continue;
                 for (const field of panel.querySelectorAll('[data-quote-field]')) {
-                    field.textContent = numberFormat.format(quote[field.dataset.quoteField]);
+                    const formatter = field.closest('[data-clear-price]') ? persianPrice : numberFormat;
+                    field.textContent = formatter.format(quote[field.dataset.quoteField]);
                 }
                 for (const segment of panel.querySelectorAll('[data-clear-segment]')) {
                     segment.style.flexGrow = String(Math.max(0, quote[segment.dataset.clearSegment] || 0));
+                }
+                if (clearPrice && panel.contains(clearPrice)) {
+                    const time = clearPrice.querySelector('[data-clear-time]');
+                    const origin = clearPrice.querySelector('[data-clear-source]');
+                    time.textContent = rate.updated ?? '';
+                    time.hidden = !rate.datetime;
+                    if (rate.datetime) time.dateTime = rate.datetime;
+                    else time.removeAttribute('datetime');
+                    origin.textContent = rate.source ?? '';
+                    origin.hidden = !rate.source;
+                    const gross = quote.total + quote.discount;
+                    for (const share of clearPrice.querySelectorAll('[data-clear-share]')) {
+                        share.textContent = persianPercent.format(gross > 0 ? quote[share.dataset.clearShare] / gross : 0);
+                    }
+                    clearPrice.querySelector('[data-clear-minus]').hidden = quote.discount === 0;
+                    updatedClearPrice = true;
                 }
                 for (const element of panel.querySelectorAll('[data-quote-price]')) element.hidden = false;
                 for (const element of panel.querySelectorAll('[data-quote-missing]')) element.hidden = true;
             }
             if (reload) reload.hidden = rate.value === initialValue || (slugs.size > 0 && Object.keys(rate.quotes ?? {}).length === slugs.size);
+            return updatedClearPrice;
         } catch {
-            // Keep the last rendered rate when the request fails.
+            return false;
         } finally {
             checking = false;
+            if (refresh) refresh.disabled = false;
             scheduleCheck();
         }
     }
@@ -212,6 +238,25 @@ if (rateBar) {
         window.clearTimeout(timer);
         if (document.hidden || checking) return;
         timer = window.setTimeout(refreshRate, Math.max(0, minute - (Date.now() - lastCheck)));
+    }
+
+    if (refresh) {
+        refresh.hidden = false;
+        refresh.addEventListener('click', async () => {
+            feedback.hidden = false;
+            feedback.textContent = 'در حال بررسی نرخ…';
+            feedback.textContent = await refreshRate()
+                ? 'آخرین نرخ ثبت‌شده دریافت شد.'
+                : 'به‌روزرسانی انجام نشد. دوباره تلاش کنید.';
+        });
+        for (const part of clearPrice.querySelectorAll('[data-clear-part]')) {
+            part.addEventListener('toggle', () => {
+                const selected = clearPrice.querySelector('[data-clear-part][open]')?.dataset.clearPart;
+                for (const segment of clearPrice.querySelectorAll('[data-clear-segment]')) {
+                    segment.classList.toggle('is-muted', Boolean(selected && selected !== 'discount' && segment.dataset.clearSegment !== selected));
+                }
+            });
+        }
     }
 
     document.addEventListener('visibilitychange', scheduleCheck);
@@ -231,34 +276,85 @@ if (checkoutForm) {
     updateAddress();
 }
 
-// Local size guidance: no personal measurements are transmitted or stored.
-for (const guide of document.querySelectorAll('[data-fit-category]')) {
-    const controls = guide.querySelector('[data-fit-controls]');
-    if (!controls) continue;
-    const input = guide.querySelector('[data-fit-measure]');
-    const style = guide.querySelector('[data-fit-style]');
-    const result = guide.querySelector('[data-fit-result]');
-    const category = guide.dataset.fitCategory;
-    const ranges = { ring: [40, 85], bracelet: [10, 30], anklet: [15, 40], necklace: [25, 65] };
-    const allowances = { bracelet: [1, 1.5, 2.5], anklet: [1, 2, 3], necklace: [3, 10, 20] };
+// Measurements stay in the current page and are never submitted.
+for (const piece of document.querySelectorAll('[data-fit-piece]')) {
+    const result = piece.querySelector('[data-fit-result]');
+    const label = result.querySelector('[data-fit-result-label]');
+    const value = result.querySelector('[data-fit-result-value]');
+    const detail = result.querySelector('[data-fit-result-detail]');
     const format = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 });
-    const update = () => {
-        const raw = input.value.trim().replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776)).replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/[٫,]/g, '.');
-        if (!raw) { result.textContent = 'اندازه خود را وارد کنید.'; return; }
-        const value = Number(raw);
-        const [min, max] = ranges[category];
-        if (!/^\\d+(?:\\.\\d+)?$/.test(raw) || !Number.isFinite(value) || value < min || value > max) {
-            result.textContent = 'اندازه‌ای بین ' + format.format(min) + ' و ' + format.format(max) + ' وارد کنید.';
-            return;
+    const methods = Array.from(piece.querySelectorAll('[data-fit-method]'));
+    const neckPreview = piece.querySelector('[data-fit-neck-preview]');
+
+    function showResult(title, measurement = '', note = '') {
+        label.textContent = title;
+        value.textContent = measurement;
+        detail.textContent = note;
+        detail.hidden = !note;
+    }
+
+    for (const method of methods) {
+        const input = method.querySelector('[data-fit-measure]');
+        const style = method.querySelector('[data-fit-style]');
+        const min = Number(method.dataset.fitMin);
+        const max = Number(method.dataset.fitMax);
+
+        function update() {
+            if (neckPreview) {
+                for (const line of neckPreview.querySelectorAll('[data-fit-neck-position]')) {
+                    line.classList.toggle('is-selected', line.dataset.fitNeckPosition === style.value);
+                }
+                neckPreview.querySelector('[data-fit-neck-caption]').textContent = ` · ${style.selectedOptions[0].textContent}`;
+            }
+            const raw = input.value.trim()
+                .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 1776))
+                .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 1632))
+                .replace(/[٫,]/g, '.');
+            if (!raw) {
+                input.removeAttribute('aria-invalid');
+                showResult(piece.dataset.fitPiece === 'earrings' ? 'طول دلخواه را وارد کنید.' : 'اندازهٔ خود را وارد کنید.');
+                return;
+            }
+
+            const length = Number(raw);
+            const valid = /^\d+(?:\.\d+)?$/.test(raw) && length >= min && length <= max;
+            if (!valid) {
+                input.setAttribute('aria-invalid', 'true');
+                showResult(`عددی بین ${format.format(min)} و ${format.format(max)} وارد کنید.`);
+                return;
+            }
+
+            input.removeAttribute('aria-invalid');
+            if (piece.dataset.fitPiece === 'ring') {
+                const diameter = method.dataset.fitMethod === 'diameter' ? length : length / Math.PI;
+                const circumference = Math.round(diameter * Math.PI);
+                showResult('قطر داخلی تقریبی حلقه', `${format.format(diameter)} میلی‌متر`, `سایز اروپایی تقریبی ${format.format(circumference)}`);
+            } else if (piece.dataset.fitPiece === 'earrings') {
+                const drop = length <= 15 ? 'آویز کوتاه' : length <= 35 ? 'آویز متوسط' : 'آویز بلند';
+                showResult('طول آویز دلخواه شما', `${format.format(length)} میلی‌متر`, `${drop} · با طول ثبت‌شدهٔ گوشواره مقایسه کنید.`);
+            } else {
+                const suggested = length + Number(style.value);
+                showResult('طول پیشنهادی تقریبی با قفل', `${format.format(suggested)} سانتی‌متر`, style.selectedOptions[0].textContent);
+            }
         }
-        if (category === 'ring') {
-            result.textContent = 'قطر داخلی تقریبی: ' + format.format(value / Math.PI) + ' میلی‌متر؛ سایز اروپایی تقریبی: ' + format.format(Math.round(value)) + ' (بر اساس محیط داخلی).';
-        } else {
-            const index = ['close', 'normal', 'loose'].indexOf(style.value);
-            result.textContent = 'طول پیشنهادی تقریبی: ' + format.format(value + allowances[category][index]) + ' سانتی‌متر.';
-        }
-    };
-    input.addEventListener('input', update);
-    style?.addEventListener('change', update);
-    controls.hidden = false;
+
+        input.addEventListener('input', update);
+        style?.addEventListener('change', update);
+        method.querySelector('[data-fit-controls]').hidden = false;
+
+        const choice = piece.querySelector(`[data-fit-choice="${method.dataset.fitMethod}"]`);
+        choice?.addEventListener('click', () => {
+            for (const other of methods) other.hidden = other !== method;
+            for (const button of piece.querySelectorAll('[data-fit-choice]')) {
+                button.setAttribute('aria-pressed', String(button === choice));
+            }
+            update();
+        });
+        if (method === methods[0]) update();
+        else method.hidden = true;
+    }
+
+    const choices = piece.querySelector('[data-fit-choices]');
+    if (choices) choices.hidden = false;
+    result.hidden = false;
 }
