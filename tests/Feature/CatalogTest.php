@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Entry;
+use App\Support\PersianFormat;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -14,16 +15,45 @@ class CatalogTest extends TestCase
 
     public function test_fit_guide_is_category_specific_and_shows_only_registered_dimensions(): void
     {
-        foreach (array_keys(config('barin.categories')) as $category) {
+        $methods = [
+            'ring' => ['circumference', 'diameter'],
+            'necklace' => ['neck'],
+            'bracelet' => ['wrist'],
+            'earrings' => ['drop'],
+            'anklet' => ['ankle'],
+            'set' => ['neck', 'wrist', 'drop', 'circumference', 'diameter', 'ankle'],
+        ];
+        foreach ($methods as $category => $expected) {
             $product = Entry::products()->published()->where('data->category', $category)->firstOrFail();
-            $this->get(route('product.show', $product->slug))->assertOk()
+            $response = $this->get(route('product.show', $product->slug))->assertOk()
                 ->assertSee('data-fit-category="'.$category.'"', false)
                 ->assertSee('راهنمای هوشمند اندازه و تناسب')
                 ->assertSee('ابعاد دقیق این محصول هنوز ثبت نشده است');
+            preg_match_all('/data-fit-method="([^"]+)"/', $response->getContent(), $rendered);
+            $this->assertEqualsCanonicalizing($expected, $rendered[1]);
             $product->update(['data' => ['dimensions' => 'اندازه آزمایشی ۱۷ میلی‌متر'] + $product->data]);
             $this->get(route('product.show', $product->slug))->assertOk()
                 ->assertSee('اندازه آزمایشی ۱۷ میلی‌متر');
         }
+    }
+
+    public function test_clear_price_displays_the_saved_quote_and_handles_a_missing_rate(): void
+    {
+        Entry::putData('rate', 'latest', ['value' => 10000000, 'source' => 'api']);
+        $ring = Entry::products()->where('slug', 'ring')->firstOrFail();
+        $ring->update(['data' => ['discount_bps' => 1000, 'tax_bps' => 1000] + $ring->data]);
+
+        $quote = $this->getJson('/gold-rate?products[]=ring')->assertOk()->json('quotes.ring');
+        $this->get('/product/ring')->assertOk()
+            ->assertSeeInOrder(['قیمت شفاف برین زر', PersianFormat::number($quote['total']), 'سهم اجزا پیش از کسر تخفیف'])
+            ->assertSee('−</span>', false)
+            ->assertSee(PersianFormat::number($quote['discount']));
+
+        Entry::where(['kind' => 'rate', 'slug' => 'latest'])->delete();
+        $this->get('/product/ring')->assertOk()
+            ->assertSee('قیمت شفاف برین زر')
+            ->assertSee('در انتظار دریافت نرخ طلا')
+            ->assertSee('راهنمای هوشمند اندازه و تناسب');
     }
 
     public function test_home_shows_three_previews_for_each_gold_category(): void
