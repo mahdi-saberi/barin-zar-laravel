@@ -1,20 +1,20 @@
 <div class="admin-metrics">
     @if($can['content'])
         <a class="admin-metric" href="{{ route('admin.index', ['tab' => 'product', 'visibility' => 'published']) }}">
-            <span>محصولات منتشرشده</span><strong>{{ number_format($metrics['products']) }}</strong>
+            <span>محصولات منتشرشده</span><strong>{{ \App\Support\PersianFormat::number($metrics['products']) }}</strong>
         </a>
         <a class="admin-metric admin-metric-warning" href="{{ route('admin.index', ['tab' => 'product', 'stock' => 'low', 'visibility' => 'published']) }}">
-            <span>محصولات رو به اتمام</span><strong>{{ number_format($metrics['lowStock']) }}</strong><small>موجودی ۱ تا ۳ قطعه</small>
+            <span>محصولات رو به اتمام</span><strong>{{ \App\Support\PersianFormat::number($metrics['lowStock']) }}</strong><small>موجودی ۱ تا ۳ قطعه</small>
         </a>
     @endif
     @if($can['orders'])
         <a class="admin-metric" href="{{ route('admin.index', ['tab' => 'finance', 'status' => 'pending']) }}">
-            <span>سفارش‌های در انتظار پرداخت</span><strong>{{ number_format($metrics['pending']) }}</strong>
+            <span>سفارش‌های در انتظار پرداخت</span><strong>{{ \App\Support\PersianFormat::number($metrics['pending']) }}</strong>
         </a>
     @endif
     @if($can['finance'])
         <a class="admin-metric" href="{{ route('admin.index', ['tab' => 'finance']) }}">
-            <span>فروش پرداخت‌شده</span><strong><bdi>{{ number_format($metrics['sales']) }}</bdi> <small>تومان</small></strong>
+            <span>فروش پرداخت‌شده</span><strong><bdi>{{ \App\Support\PersianFormat::number($metrics['sales']) }}</bdi> <small>تومان</small></strong>
         </a>
     @endif
 </div>
