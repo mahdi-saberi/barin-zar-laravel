@@ -868,3 +868,22 @@ small { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
     .category-media img, .product, .product-media img { transition: none; }
 }
+
+/* Barin Clear: transparent product quote */
+.barin-clear { border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.barin-clear h2 { font-size: 18px; margin: 0 0 6px; }
+.barin-clear p, .barin-clear small { color: var(--muted); font-size: 13px; }
+.clear-price-bar { display: flex; gap: 2px; height: 12px; overflow: hidden; border-radius: 8px; margin-block: 14px; }
+.clear-segment { flex-basis: 0; min-width: 0; }
+.clear-gold { background: #b99866; }
+.clear-labor { background: #87643e; }
+.clear-profit { background: #667789; }
+.clear-tax { background: #aab4bf; }
+.barin-clear .clear-row dt::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-inline-end: 7px; background: currentColor; }
+.barin-clear .clear-row-gold dt::before { background: #b99866; }
+.barin-clear .clear-row-labor dt::before { background: #87643e; }
+.barin-clear .clear-row-profit dt::before { background: #667789; }
+.barin-clear .clear-row-tax dt::before { background: #aab4bf; }
+.barin-clear .clear-row-discount { color: #38764c; }
+.barin-clear .clear-total { border-block-start: 1px solid var(--line); margin-block-start: 8px; padding-block-start: 10px; font-weight: 700; color: var(--ink); }
+.barin-clear dd { margin: 0; text-align: end; }
