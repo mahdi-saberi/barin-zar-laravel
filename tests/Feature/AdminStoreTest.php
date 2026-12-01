@@ -71,7 +71,7 @@ class AdminStoreTest extends TestCase
         $data = ['slug' => 'leaf', 'name' => 'نام تازه', 'category' => 'necklace', 'milligrams' => '4000',
             'labor' => '1000', 'cost' => '0', 'profit_bps' => '0', 'discount_bps' => '0', 'tax_bps' => '0',
             'stock' => '3', 'images' => "/assets/p1.webp\n\n/assets/m1.webp", 'image_alts' => "نمای محصول\n\nروی مدل",
-            'published' => '1'];
+            'published' => '1', 'measurements' => ['necklace' => ['length' => 45]]];
         $url = '/admin?tab=product&edit=leaf';
         $this->from('/admin?tab=product&create=1')->post('/admin/save/product', $data)
             ->assertSessionHasErrors('slug');
@@ -100,7 +100,8 @@ class AdminStoreTest extends TestCase
 
         $data = ['name' => 'انگشتر طلای جدید', 'category' => 'ring', 'milligrams' => 3000,
             'stock' => 1, 'labor' => 0, 'cost' => 0, 'profit_bps' => 0, 'discount_bps' => 0, 'tax_bps' => 0,
-            'media' => json_encode([['path' => '/assets/ring.webp', 'alt' => 'نمای روبه‌رو']])];
+            'media' => json_encode([['path' => '/assets/ring.webp', 'alt' => 'نمای روبه‌رو']]),
+            'measurements' => ['ring' => ['diameter' => '۱۷٫۲']]];
         $slugs = [];
         for ($i = 0; $i < 2; $i++) {
             $response = $this->post('/admin/save/product', $data)->assertRedirectContains('tab=product&edit=');
@@ -115,6 +116,34 @@ class AdminStoreTest extends TestCase
         $this->assertSame($edit['name'], Entry::getData('product', $slugs[0])['name']);
         $this->assertSame($data['name'], Entry::getData('product', $slugs[1])['name']);
         $this->get('/product/'.$slugs[0])->assertOk();
+    }
+
+    public function test_product_dimensions_validate_by_category_and_persist_on_edit(): void
+    {
+        $this->signIn();
+        $data = ['slug' => 'round-bangle', 'name' => 'النگوی گرد', 'category' => 'bracelet',
+            'milligrams' => 3500, 'stock' => 1, 'labor' => 0, 'cost' => 0, 'profit_bps' => 0,
+            'discount_bps' => 0, 'tax_bps' => 0, 'images' => '/assets/bangle-demo.webp', 'bracelet_style' => 'bangle'];
+        $this->postJson('/admin/save/product', $data + ['measurements' => ['bangle' => ['diameter' => '۶۱٫۵']]])
+            ->assertUnprocessable()->assertJsonValidationErrors('measurements.bangle.width');
+        $this->postJson('/admin/save/product', $data + ['measurements' => [
+            'bangle' => ['diameter' => 61.5, 'width' => 11], 'ring' => ['diameter' => 16],
+        ]])->assertUnprocessable()->assertJsonValidationErrors('measurements');
+
+        $this->post('/admin/save/product', $data + ['measurements' => ['bangle' => ['diameter' => '۶۱٫۵', 'width' => '١١']]])
+            ->assertRedirect('/admin?tab=product&edit=round-bangle')->assertSessionHasNoErrors();
+        $entry = Entry::products()->where('slug', 'round-bangle')->firstOrFail();
+        $this->assertEquals(['bangle' => ['diameter' => 61.5, 'width' => 11]], $entry->product_dimensions);
+        $this->get('/admin?tab=product&edit=round-bangle')->assertOk()->assertSee('value="61.5"', false);
+        $this->get('/product/round-bangle')->assertOk()->assertSee('data-dimension-diagram="bangle"', false)
+            ->assertSee('۱۹٫۳')->assertSee('پهنای بدنه');
+
+        $edit = ['edit' => $entry->slug, 'original_stock' => 1];
+        $this->post('/admin/save/product', $edit + $data)->assertSessionHasNoErrors();
+        $this->assertArrayHasKey('bangle', $entry->fresh()->product_dimensions);
+        $this->post('/admin/save/product', ['category' => 'earrings', 'measurements' => ['earrings' => ['height' => 25]]] + $edit + $data)
+            ->assertSessionHasNoErrors();
+        $this->assertEquals(['earrings' => ['height' => 25]], $entry->fresh()->product_dimensions);
     }
 
     public function test_video_upload_and_mixed_gallery_keep_a_photo_for_the_storefront_cover(): void
@@ -142,6 +171,7 @@ class AdminStoreTest extends TestCase
         ];
         $data = ['slug' => 'mixed-gallery', 'name' => 'گالری مختلط', 'category' => 'ring', 'milligrams' => 3500,
             'stock' => 1, 'labor' => 0, 'cost' => 0, 'profit_bps' => 0, 'discount_bps' => 0, 'tax_bps' => 0,
+            'measurements' => ['ring' => ['diameter' => 17.2]],
             'media' => json_encode($gallery), 'description_html' => '1',
             'description' => '<p class="ql-align-center ql-direction-ltr arbitrary">Details</p>'
                 .'<img src="/assets/ring.webp" alt="نمای نگین"><img src="https://example.test/remote.png">'];
@@ -297,6 +327,7 @@ class AdminStoreTest extends TestCase
         $this->post('/admin/save/product', [
             'slug' => 'studio-piece', 'name' => 'عکس استودیو', 'category' => 'bracelet', 'milligrams' => 3000,
             'stock' => 1, 'labor' => 0, 'cost' => 0, 'profit_bps' => 0, 'discount_bps' => 0, 'tax_bps' => 0,
+            'measurements' => ['bracelet' => ['length' => 18]],
             'images' => $upload, 'description' => '<p><em>توضیح محصول</em></p>', 'description_html' => '1',
         ])->assertRedirect('/admin?tab=product&edit=studio-piece');
         $this->get('/product/studio-piece')->assertOk()->assertSee($upload)->assertSee('<em>توضیح محصول</em>', false);

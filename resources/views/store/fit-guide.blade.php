@@ -21,6 +21,10 @@
             'styles' => ['نزدیک مچ' => 1, 'راحت' => 1.5, 'آزاد' => 2.5],
             'note' => 'طول پیشنهادی برای مدل زنجیری است. اندازهٔ النگو به پهنای دست هم بستگی دارد.',
         ],
+        'bangle' => [
+            'methods' => ['bangle-diameter' => ['قطر داخلی النگوی مناسب', 'النگوی گردی را که به‌راحتی از دست عبور می‌کند روی خط‌کش بگذارید و فاصلهٔ دو لبهٔ داخلی آن را از مرکز بخوانید.', 'میلی‌متر', 35, 100, 61.5]],
+            'note' => 'پهنای بدنه روی عبور از بند انگشتان اثر دارد. برای النگوی بیضی، هر دو قطر را با گالری بررسی کنید.',
+        ],
         'anklet' => [
             'methods' => ['ankle' => ['دور مچ پا', 'ایستاده، متر نرم را دور مچ پا در ارتفاعی که پابند می‌نشیند بگیرید. اندازه را بدون کشیدن متر بخوانید.', 'سانتی‌متر', 15, 40, 22]],
             'styles' => ['بالای قوزک' => 1, 'روی قوزک' => 2, 'افت آزاد' => 3],
@@ -28,27 +32,48 @@
         ],
     ];
     $isSet = $productCategory === 'set';
-    $fitGuides = $isSet ? $guides : array_intersect_key($guides, [$productCategory => true]);
+    $storedDimensions = $product->product_dimensions ?? [];
+    $fitType = $productCategory === 'bracelet' && isset($storedDimensions['bangle']) ? 'bangle' : $productCategory;
+    $fitGuides = $isSet
+        ? ($storedDimensions ? array_intersect_key($guides, $storedDimensions) : $guides)
+        : array_intersect_key($guides, [$fitType => true]);
+    $fitLabels = $categories + ['bangle' => 'النگو'];
 @endphp
 @if($fitGuides)
-<section class="product-tool barin-fit" id="barin-fit" data-fit-category="{{ $productCategory }}" aria-labelledby="fit-title">
-    <header class="fit-header" style="--fit-photo: url('{{ config('barin.catalog.collections.'.$productCategory.'.cover') }}')">
-        <div>
-            <span>{{ $categories[$productCategory] }}</span>
-            <h2 id="fit-title">راهنمای هوشمند اندازه و تناسب</h2>
-        </div>
-    </header>
+<details class="product-tool barin-fit" id="barin-fit" name="product-tools" data-fit-category="{{ $productCategory }}">
+    <summary class="product-tool-summary">
+        <svg class="product-tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21z M13 6l2 2m-5 1 2 2m-5 1 2 2"/></svg>
+        <span>
+            <strong class="product-tool-title">راهنمای هوشمند اندازه و تناسب</strong>
+            <span>ابعاد و اندازه‌گیری {{ $fitLabels[$fitType] }}</span>
+        </span>
+    </summary>
     <div class="product-tool-body">
-        <div class="fit-dimensions">
-            <strong>ابعاد این محصول</strong>
-            <p>{{ ($data['dimensions'] ?? '') ?: 'ابعاد دقیق این محصول هنوز ثبت نشده است.' }}</p>
-        </div>
-        @if($isSet)
-            <p class="fit-set-intro">برای هر قطعهٔ موجود در سرویس، اندازه را جداگانه بررسی کنید.</p>
+        @if(!$storedDimensions)
+            <div class="fit-dimensions">
+                <strong>ابعاد این محصول</strong>
+                <p>{{ ($data['dimensions'] ?? '') ?: 'ابعاد دقیق این محصول هنوز ثبت نشده است.' }}</p>
+            </div>
         @endif
         @foreach($fitGuides as $type => $fit)
-            <details class="fit-piece" data-fit-piece="{{ $type }}" @if($loop->first) open @endif @if($isSet) name="barin-fit-pieces" @endif>
-                <summary>{{ $isSet ? $categories[$type] : 'روش اندازه‌گیری' }}</summary>
+            @php
+                $values = $storedDimensions[$type] ?? [];
+                $comparison = $values[match ($type) {
+                    'ring', 'bangle' => 'diameter',
+                    'earrings' => 'height',
+                    default => 'length',
+                }] ?? null;
+            @endphp
+            @if($isSet)
+                <details class="fit-piece" name="barin-fit-pieces">
+                    <summary>{{ $fitLabels[$type] }}</summary>
+            @endif
+            @if($values)
+                @include('store.dimension-diagram')
+            @endif
+            <details class="fit-piece" data-fit-piece="{{ $type }}" data-fit-product-size="{{ $comparison }}"
+                data-fit-extension="{{ $values['extension'] ?? 0 }}">
+                <summary>اندازه‌گیری {{ $fitLabels[$type] }}</summary>
                 @if(count($fit['methods']) > 1)
                     <div class="fit-choices" data-fit-choices role="group" aria-label="روش اندازه‌گیری انگشتر" hidden>
                         @foreach($fit['methods'] as $method => [$label])
@@ -63,7 +88,7 @@
                             <div class="fit-controls" data-fit-controls hidden>
                                 <label>
                                     <span>{{ $label }} ({{ $unit }})</span>
-                                    <input type="text" inputmode="decimal" maxlength="8" autocomplete="off" placeholder="مثلاً {{ \Morilog\Jalali\CalendarUtils::convertNumbers(str_replace('.', '٫', (string) $example)) }}" data-fit-measure>
+                                    <input type="text" inputmode="decimal" maxlength="8" autocomplete="off" placeholder="مثلاً {{ \App\Support\PersianFormat::measurement($example) }}" data-fit-measure>
                                 </label>
                                 @isset($fit['styles'])
                                     <label>
@@ -97,8 +122,11 @@
                 @endif
                 <p class="tool-note">{{ $fit['note'] }}</p>
             </details>
+            @if($isSet)
+                </details>
+            @endif
         @endforeach
         <a class="tool-button fit-contact" href="tel:{{ $contact['dial'] }}">تأیید اندازه با گالری <span aria-hidden="true">←</span></a>
     </div>
-</section>
+</details>
 @endif
