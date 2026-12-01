@@ -66,8 +66,8 @@
                 }] ?? null;
             @endphp
             @if($isSet)
-                <details class="fit-piece" name="barin-fit-pieces">
-                    <summary>{{ $fitLabels[$type] }}</summary>
+                <div class="fit-piece">
+                    <h3>{{ $fitLabels[$type] }}</h3>
             @endif
             @if(in_array($type, $visualTypes, true))
                 @include('store.visual-fit')
@@ -75,9 +75,9 @@
                 @if($values)
                     @include('store.dimension-diagram')
                 @endif
-                <details class="fit-piece" data-fit-piece="{{ $type }}" data-fit-product-size="{{ $comparison }}"
+                <div class="fit-piece" data-fit-piece="{{ $type }}" data-fit-product-size="{{ $comparison }}"
                     data-fit-extension="{{ $values['extension'] ?? 0 }}">
-                    <summary>اندازه‌گیری {{ $fitLabels[$type] }}</summary>
+                    <h3>اندازه‌گیری {{ $fitLabels[$type] }}</h3>
                     <div class="fit-methods">
                         @foreach($fit['methods'] as $method => [$label, $instructions, $unit, $min, $max, $example])
                             <div class="fit-method" data-fit-method="{{ $method }}" data-fit-min="{{ $min }}" data-fit-max="{{ $max }}">
@@ -118,10 +118,10 @@
                         </figure>
                     @endif
                     <p class="tool-note">{{ $fit['note'] }}</p>
-                </details>
+                </div>
             @endif
             @if($isSet)
-                </details>
+                </div>
             @endif
         @endforeach
         <a class="tool-button fit-contact" href="tel:{{ $contact['dial'] }}">تأیید اندازه با گالری <span aria-hidden="true">←</span></a>
