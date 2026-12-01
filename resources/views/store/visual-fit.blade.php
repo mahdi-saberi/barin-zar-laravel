@@ -5,7 +5,6 @@
 @endphp
 <div class="visual-fit" data-visual-fit="{{ $type }}" data-visual-product-size="{{ $comparison }}">
     <div class="visual-fit-heading">
-        <span class="visual-fit-brand" lang="en" dir="ltr">Barin Fit</span>
         <span>{{ $fitLabels[$type] }} · اندازهٔ مناسب خودتان را پیدا کنید</span>
     </div>
 
@@ -29,8 +28,8 @@
                         <circle cx="88" cy="88" r="79" stroke="#F0D8A5" stroke-width="1.5"/>
                         <circle cx="88" cy="88" r="69" stroke="#886B46" stroke-width="1.5"/>
                     @endif
-                    <path d="M22 88H154" stroke="#F9F4EB" stroke-width="1.5" stroke-dasharray="4 4"/>
-                    <path d="m29 83-7 5 7 5m118-10 7 5-7 5" stroke="#F9F4EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M22 88H154" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+                    <path d="m29 83-7 5 7 5m118-10 7 5-7 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
                 <span data-visual-diameter aria-hidden="true"></span>
             </div>
@@ -64,7 +63,7 @@
         </div>
     </div>
 
-    <details class="visual-fit-help">
+    <details class="visual-fit-help" open>
         <summary>چطور اندازه بگیرم؟</summary>
         @foreach($fit['methods'] as $method => [$label, $instructions])
             <p data-visual-help="{{ $method }}"><strong>{{ $label }}</strong> · {{ $instructions }}</p>
