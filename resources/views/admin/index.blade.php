@@ -43,6 +43,9 @@
     @case('dashboard')
         @include('admin.dashboard')
         @break
+    @case('analytics')
+        @include('admin.analytics')
+        @break
     @case('finance')
         @include('admin.finance')
         @break
