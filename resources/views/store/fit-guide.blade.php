@@ -22,7 +22,7 @@
             'note' => 'طول پیشنهادی برای مدل زنجیری است. اندازهٔ النگو به پهنای دست هم بستگی دارد.',
         ],
         'bangle' => [
-            'methods' => ['bangle-diameter' => ['قطر داخلی النگوی مناسب', 'النگوی گردی را که به‌راحتی از دست عبور می‌کند روی خط‌کش بگذارید و فاصلهٔ دو لبهٔ داخلی آن را از مرکز بخوانید.', 'میلی‌متر', 35, 100, 61.5]],
+            'methods' => ['bangle-diameter' => ['قطر داخلی النگو', 'النگوی گردی را که به‌راحتی از دست عبور می‌کند روی خط‌کش بگذارید و فاصلهٔ دو لبهٔ داخلی آن را از مرکز بخوانید.', 'میلی‌متر', 35, 100, 61.5]],
             'note' => 'پهنای بدنه روی عبور از بند انگشتان اثر دارد. برای النگوی بیضی، هر دو قطر را با گالری بررسی کنید.',
         ],
         'anklet' => [
@@ -37,6 +37,7 @@
     $fitGuides = $isSet
         ? ($storedDimensions ? array_intersect_key($guides, $storedDimensions) : $guides)
         : array_intersect_key($guides, [$fitType => true]);
+    $visualTypes = ['ring', 'bangle'];
     $fitLabels = $categories + ['bangle' => 'النگو'];
 @endphp
 @if($fitGuides)
@@ -49,7 +50,7 @@
         </span>
     </summary>
     <div class="product-tool-body">
-        @if(!$storedDimensions)
+        @if(!$storedDimensions && !in_array($fitType, $visualTypes, true))
             <div class="fit-dimensions">
                 <strong>ابعاد این محصول</strong>
                 <p>{{ ($data['dimensions'] ?? '') ?: 'ابعاد دقیق این محصول هنوز ثبت نشده است.' }}</p>
@@ -68,60 +69,57 @@
                 <details class="fit-piece" name="barin-fit-pieces">
                     <summary>{{ $fitLabels[$type] }}</summary>
             @endif
-            @if($values)
-                @include('store.dimension-diagram')
-            @endif
-            <details class="fit-piece" data-fit-piece="{{ $type }}" data-fit-product-size="{{ $comparison }}"
-                data-fit-extension="{{ $values['extension'] ?? 0 }}">
-                <summary>اندازه‌گیری {{ $fitLabels[$type] }}</summary>
-                @if(count($fit['methods']) > 1)
-                    <div class="fit-choices" data-fit-choices role="group" aria-label="روش اندازه‌گیری انگشتر" hidden>
-                        @foreach($fit['methods'] as $method => [$label])
-                            <button type="button" class="tool-button" data-fit-choice="{{ $method }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $label }}</button>
+            @if(in_array($type, $visualTypes, true))
+                @include('store.visual-fit')
+            @else
+                @if($values)
+                    @include('store.dimension-diagram')
+                @endif
+                <details class="fit-piece" data-fit-piece="{{ $type }}" data-fit-product-size="{{ $comparison }}"
+                    data-fit-extension="{{ $values['extension'] ?? 0 }}">
+                    <summary>اندازه‌گیری {{ $fitLabels[$type] }}</summary>
+                    <div class="fit-methods">
+                        @foreach($fit['methods'] as $method => [$label, $instructions, $unit, $min, $max, $example])
+                            <div class="fit-method" data-fit-method="{{ $method }}" data-fit-min="{{ $min }}" data-fit-max="{{ $max }}">
+                                <p>{{ $instructions }}</p>
+                                <div class="fit-controls" data-fit-controls hidden>
+                                    <label>
+                                        <span>{{ $label }} ({{ $unit }})</span>
+                                        <input type="text" inputmode="decimal" maxlength="8" autocomplete="off" placeholder="مثلاً {{ \App\Support\PersianFormat::measurement($example) }}" data-fit-measure>
+                                    </label>
+                                    @isset($fit['styles'])
+                                        <label>
+                                            <span>نحوهٔ قرارگیری</span>
+                                            <select data-fit-style>
+                                                @foreach($fit['styles'] as $style => $allowance)
+                                                    <option value="{{ $allowance }}" @selected($loop->index === 1)>{{ $style }}</option>
+                                                @endforeach
+                                            </select>
+                                        </label>
+                                    @endisset
+                                </div>
+                            </div>
                         @endforeach
                     </div>
-                @endif
-                <div class="fit-methods">
-                    @foreach($fit['methods'] as $method => [$label, $instructions, $unit, $min, $max, $example])
-                        <div class="fit-method" data-fit-method="{{ $method }}" data-fit-min="{{ $min }}" data-fit-max="{{ $max }}">
-                            <p>{{ $instructions }}</p>
-                            <div class="fit-controls" data-fit-controls hidden>
-                                <label>
-                                    <span>{{ $label }} ({{ $unit }})</span>
-                                    <input type="text" inputmode="decimal" maxlength="8" autocomplete="off" placeholder="مثلاً {{ \App\Support\PersianFormat::measurement($example) }}" data-fit-measure>
-                                </label>
-                                @isset($fit['styles'])
-                                    <label>
-                                        <span>نحوهٔ قرارگیری</span>
-                                        <select data-fit-style>
-                                            @foreach($fit['styles'] as $style => $allowance)
-                                                <option value="{{ $allowance }}" @selected($loop->index === 1)>{{ $style }}</option>
-                                            @endforeach
-                                        </select>
-                                    </label>
-                                @endisset
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-                <div class="fit-result" data-fit-result role="status" hidden>
-                    <span data-fit-result-label>اندازهٔ خود را وارد کنید.</span>
-                    <strong data-fit-result-value></strong>
-                    <small data-fit-result-detail hidden></small>
-                </div>
-                @if($type === 'necklace')
-                    <figure class="fit-neck-preview" data-fit-neck-preview>
-                        <svg width="210" height="93" viewBox="0 0 280 124" fill="none" stroke="#76572f" stroke-width="2" aria-hidden="true">
-                            <path class="fit-neck-outline" d="M105 8 V30 Q105 48 60 55 L25 75 M175 8 V30 Q175 48 220 55 L255 75"/>
-                            <path data-fit-neck-position="3" d="M100 35 Q140 82 180 35"/>
-                            <path data-fit-neck-position="10" d="M91 43 Q140 122 189 43"/>
-                            <path data-fit-neck-position="20" d="M80 49 Q140 174 200 49"/>
-                        </svg>
-                        <figcaption>نمای تقریبی افت زنجیر<span data-fit-neck-caption></span></figcaption>
-                    </figure>
-                @endif
-                <p class="tool-note">{{ $fit['note'] }}</p>
-            </details>
+                    <div class="fit-result" data-fit-result role="status" hidden>
+                        <span data-fit-result-label>اندازهٔ خود را وارد کنید.</span>
+                        <strong data-fit-result-value></strong>
+                        <small data-fit-result-detail hidden></small>
+                    </div>
+                    @if($type === 'necklace')
+                        <figure class="fit-neck-preview" data-fit-neck-preview>
+                            <svg width="210" height="93" viewBox="0 0 280 124" fill="none" stroke="#76572f" stroke-width="2" aria-hidden="true">
+                                <path class="fit-neck-outline" d="M105 8 V30 Q105 48 60 55 L25 75 M175 8 V30 Q175 48 220 55 L255 75"/>
+                                <path data-fit-neck-position="3" d="M100 35 Q140 82 180 35"/>
+                                <path data-fit-neck-position="10" d="M91 43 Q140 122 189 43"/>
+                                <path data-fit-neck-position="20" d="M80 49 Q140 174 200 49"/>
+                            </svg>
+                            <figcaption>نمای تقریبی افت زنجیر<span data-fit-neck-caption></span></figcaption>
+                        </figure>
+                    @endif
+                    <p class="tool-note">{{ $fit['note'] }}</p>
+                </details>
+            @endif
             @if($isSet)
                 </details>
             @endif
