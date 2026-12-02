@@ -196,6 +196,7 @@ if (rateBar) {
     for (const slug of slugs) endpoint.searchParams.append('products[]', slug);
     const numberFormat = new Intl.NumberFormat('fa-IR');
     const persianPrice = new Intl.NumberFormat('fa-IR');
+    const formatAmount = value => persianPrice.format(Math.round(value / 10_000) * 10_000);
     const persianPercent = new Intl.NumberFormat('fa-IR', { style: 'percent', maximumFractionDigits: 1 });
     const clearPrice = document.querySelector('[data-clear-price]');
     const refresh = clearPrice?.querySelector('[data-clear-refresh]');
@@ -244,7 +245,7 @@ if (rateBar) {
                 if (!Number.isSafeInteger(quote?.total)) continue;
                 for (const field of panel.querySelectorAll('[data-quote-field]')) {
                     const formatter = field.closest('[data-clear-price]') ? persianPrice : numberFormat;
-                    field.textContent = formatter.format(quote[field.dataset.quoteField]);
+                    field.textContent = formatAmount(quote[field.dataset.quoteField]);
                 }
                 if (clearPrice && panel.contains(clearPrice)) {
                     const time = clearPrice.querySelector('[data-clear-time]');
@@ -256,7 +257,7 @@ if (rateBar) {
                     origin.textContent = rate.source ?? '';
                     origin.hidden = !rate.source;
                     const gross = quote.total + quote.discount;
-                    clearPrice.querySelector('[data-clear-gross]').textContent = persianPrice.format(gross);
+                    clearPrice.querySelector('[data-clear-gross]').textContent = formatAmount(gross);
                     let offset = 0;
                     for (const segment of segments) {
                         const share = gross > 0 ? quote[segment.dataset.clearSegment] / gross * 100 : 0;
