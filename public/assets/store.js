@@ -194,7 +194,6 @@ if (rateBar) {
     const slugs = new Set(panels.map(panel => panel.dataset.quoteSlug));
     const endpoint = new URL(rateBar.dataset.rateUrl, window.location.href);
     for (const slug of slugs) endpoint.searchParams.append('products[]', slug);
-    const numberFormat = new Intl.NumberFormat('fa-IR');
     const persianPrice = new Intl.NumberFormat('fa-IR');
     const formatAmount = value => persianPrice.format(Math.round(value / 10_000) * 10_000);
     const persianPercent = new Intl.NumberFormat('fa-IR', { style: 'percent', maximumFractionDigits: 1 });
@@ -244,7 +243,6 @@ if (rateBar) {
                 const quote = rate.quotes?.[panel.dataset.quoteSlug];
                 if (!Number.isSafeInteger(quote?.total)) continue;
                 for (const field of panel.querySelectorAll('[data-quote-field]')) {
-                    const formatter = field.closest('[data-clear-price]') ? persianPrice : numberFormat;
                     field.textContent = formatAmount(quote[field.dataset.quoteField]);
                 }
                 if (clearPrice && panel.contains(clearPrice)) {
