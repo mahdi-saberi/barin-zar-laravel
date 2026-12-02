@@ -115,7 +115,7 @@
                 <div class="budget-band">
                     <h2 id="budget-heading">{{ $page['budget_heading'] ?? 'هدیه با بودجهٔ شما' }}</h2>
                     @foreach([$page['budget_low'] ?? 30000000, $page['budget_high'] ?? 50000000] as $budget)
-                        <a href="{{ route('shop.index', ['max' => $budget]) }}">تا <bdi>{{ \App\Support\PersianFormat::number($budget) }}</bdi> تومان <span aria-hidden="true">←</span></a>
+                        <a href="{{ route('shop.index', ['max' => $budget]) }}">تا <bdi>{{ \App\Support\PersianFormat::amount($budget) }}</bdi> تومان <span aria-hidden="true">←</span></a>
                     @endforeach
                 </div>
             </section>

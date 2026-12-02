@@ -1,6 +1,6 @@
 @php
     $rateDisplay = \App\Support\GoldRateDisplay::from($rate);
-    $formatPrice = \App\Support\PersianFormat::number(...);
+    $formatPrice = \App\Support\PersianFormat::amount(...);
     $offset = 0;
     $gross = $quote['total'] + $quote['discount'];
     $priceParts = [

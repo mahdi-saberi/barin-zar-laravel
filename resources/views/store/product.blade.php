@@ -46,7 +46,7 @@
             <div class="product-buy-card">
                 <div class="product-buy-top">
                     <div class="detail-price" data-quote-price @if(!$hasRate) hidden @endif>
-                        <strong><bdi data-quote-field="total">{{ \App\Support\PersianFormat::number($quote['total']) }}</bdi></strong> تومان
+                        <strong><bdi data-quote-field="total">{{ \App\Support\PersianFormat::amount($quote['total']) }}</bdi></strong> تومان
                     </div>
                     <p class="availability" data-quote-missing @if($hasRate) hidden @endif>در انتظار دریافت نرخ طلا</p>
                     <span @class(['product-stock', 'product-in-stock' => $available])>{{ $available ? 'موجود' : 'ناموجود' }}</span>
@@ -91,7 +91,7 @@
     <div class="purchase-dock" data-quote-slug="{{ $slug }}">
         <div class="purchase-dock-inner" @if(!$inCart) data-quote-price @if(!$hasRate) hidden @endif @endif>
             <span class="purchase-dock-price" data-quote-price @if(!$hasRate) hidden @endif>
-                <strong><bdi data-quote-field="total">{{ \App\Support\PersianFormat::number($quote['total']) }}</bdi></strong> تومان
+                <strong><bdi data-quote-field="total">{{ \App\Support\PersianFormat::amount($quote['total']) }}</bdi></strong> تومان
             </span>
             @if($inCart)
                 <span class="purchase-dock-price" data-quote-missing @if($hasRate) hidden @endif>در سبد شما</span>

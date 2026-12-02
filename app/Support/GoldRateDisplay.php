@@ -15,7 +15,7 @@ final class GoldRateDisplay
 
         return [
             'value' => $value,
-            'price' => PersianFormat::number($value),
+            'price' => PersianFormat::amount($value),
             'updated' => $updated,
             'datetime' => $updated ? $rate['timestamp'] : null,
             'source' => match ($rate['source'] ?? '') {

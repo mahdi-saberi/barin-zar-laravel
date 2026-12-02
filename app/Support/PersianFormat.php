@@ -14,6 +14,11 @@ final class PersianFormat
         return CalendarUtils::convertNumbers(number_format($value, 0, '.', '٬'));
     }
 
+    public static function amount(int $value): string
+    {
+        return self::number((int) (round($value / 10_000) * 10_000));
+    }
+
     public static function decimal(float $value, int $precision = 3): string
     {
         return CalendarUtils::convertNumbers(number_format($value, $precision, '٫', '٬'));

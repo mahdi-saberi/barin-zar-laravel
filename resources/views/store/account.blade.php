@@ -21,7 +21,7 @@
         @forelse($orders as $order)
             <a href="{{ route('order.show', $order->reference) }}">
                 <span>{{ \App\Models\Order::STATUSES[$order->status] }}</span>
-                <bdi>{{ number_format($order->total) }} تومان</bdi>
+                <bdi>{{ \App\Support\PersianFormat::amount($order->total) }} تومان</bdi>
                 <small>{{ \App\Support\PersianFormat::dateTime($order->created_at?->toIso8601String()) }}</small>
             </a>
         @empty
