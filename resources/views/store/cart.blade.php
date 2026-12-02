@@ -44,7 +44,7 @@
                         </a>
                         <div class="cart-item-actions">
                             @if($hasRate)
-                                <span class="cart-price"><strong><bdi>{{ \App\Support\PersianFormat::number($quotes[$id]['total']) }}</bdi></strong> تومان</span>
+                                <span class="cart-price"><strong><bdi>{{ \App\Support\PersianFormat::amount($quotes[$id]['total']) }}</bdi></strong> تومان</span>
                             @endif
                             <form method="post" action="{{ route('cart.change', $id, false) }}">
                                 @csrf
@@ -62,7 +62,7 @@
                 <div class="cart-checkout-summary">
                     <h2 id="cart-checkout-heading">خلاصهٔ خرید</h2>
                     @if($hasRate)
-                        <p class="cart-total"><span>جمع سبد خرید</span><strong><bdi>{{ \App\Support\PersianFormat::number($quotes->only($cart->all())->sum('total')) }}</bdi> تومان</strong></p>
+                        <p class="cart-total"><span>جمع سبد خرید</span><strong><bdi>{{ \App\Support\PersianFormat::amount($quotes->only($cart->all())->sum('total')) }}</bdi> تومان</strong></p>
                     @else
                         <p class="availability">جمع سبد پس از دریافت نرخ طلا قابل محاسبه است.</p>
                     @endif
